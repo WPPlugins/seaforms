@@ -1,0 +1,357 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_kbf2qzc56d",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Send my brief"
+    },
+    "estimatedSeconds": 360,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "about-you",
+      "title": "About you",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "company",
+          "label": "Business name",
+          "type": "text",
+          "required": true,
+          "autocomplete": "organization"
+        }
+      ]
+    },
+    {
+      "id": "the-project",
+      "title": "The project",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "type",
+          "label": "What are we making?",
+          "type": "choice",
+          "display": "cards",
+          "options": [
+            {
+              "value": "new-site",
+              "label": "New site",
+              "description": "Starting fresh"
+            },
+            {
+              "value": "redesign",
+              "label": "Redesign",
+              "description": "Replacing a site"
+            },
+            {
+              "value": "landing-page",
+              "label": "Landing page",
+              "description": "One page, one goal"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "current",
+          "label": "Your current site",
+          "type": "url",
+          "required": true,
+          "placeholder": "northwind.co",
+          "visibleWhen": {
+            "field": "type",
+            "op": "eq",
+            "value": "redesign"
+          }
+        },
+        {
+          "kind": "field",
+          "key": "pages",
+          "label": "Which pages do you need?",
+          "type": "choice",
+          "display": "chips",
+          "multiple": true,
+          "options": [
+            {
+              "value": "home",
+              "label": "Home"
+            },
+            {
+              "value": "about",
+              "label": "About"
+            },
+            {
+              "value": "services",
+              "label": "Services"
+            },
+            {
+              "value": "blog",
+              "label": "Blog"
+            },
+            {
+              "value": "shop",
+              "label": "Shop"
+            },
+            {
+              "value": "contact",
+              "label": "Contact"
+            },
+            {
+              "value": "careers",
+              "label": "Careers"
+            }
+          ],
+          "minSelected": 1,
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "title": "Content",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "copy",
+          "label": "Is your copy ready?",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "ready",
+              "label": "Ready"
+            },
+            {
+              "value": "partly",
+              "label": "Partly"
+            },
+            {
+              "value": "need-help",
+              "label": "Need help"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "photos",
+          "label": "Photography",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "we-have-photos",
+              "label": "We have photos"
+            },
+            {
+              "value": "need-a-shoot",
+              "label": "Need a shoot"
+            },
+            {
+              "value": "stock-is-fine",
+              "label": "Stock is fine"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "key": "features",
+          "label": "Anything special?",
+          "type": "choice",
+          "display": "chips",
+          "multiple": true,
+          "options": [
+            {
+              "value": "bookings",
+              "label": "Bookings"
+            },
+            {
+              "value": "payments",
+              "label": "Payments"
+            },
+            {
+              "value": "newsletter",
+              "label": "Newsletter"
+            },
+            {
+              "value": "members-area",
+              "label": "Members area"
+            },
+            {
+              "value": "two-languages",
+              "label": "Two languages"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "look-and-feel",
+      "title": "Look & feel",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "style",
+          "label": "Three words for the look",
+          "type": "choice",
+          "display": "chips",
+          "multiple": true,
+          "options": [
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "bold",
+              "label": "Bold"
+            },
+            {
+              "value": "warm",
+              "label": "Warm"
+            },
+            {
+              "value": "playful",
+              "label": "Playful"
+            },
+            {
+              "value": "premium",
+              "label": "Premium"
+            },
+            {
+              "value": "technical",
+              "label": "Technical"
+            }
+          ],
+          "help": "Pick up to three.",
+          "maxSelected": 3
+        },
+        {
+          "kind": "field",
+          "key": "likes",
+          "label": "Sites you love",
+          "type": "textarea",
+          "placeholder": "Links and a word on what you like about each."
+        },
+        {
+          "kind": "field",
+          "key": "assets",
+          "label": "Logo or brand files",
+          "type": "file",
+          "accept": [
+            "image/*",
+            ".svg",
+            ".pdf",
+            ".zip"
+          ],
+          "maxSizeMB": 25,
+          "help": "Optional. You can send these later.",
+          "maxFiles": 10
+        }
+      ]
+    },
+    {
+      "id": "budget-and-timing",
+      "title": "Budget & timing",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "budget",
+          "label": "Budget",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "under-5k",
+              "label": "Under $5k"
+            },
+            {
+              "value": "5k-15k",
+              "label": "$5k–$15k"
+            },
+            {
+              "value": "15k-plus",
+              "label": "$15k+"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "deadline",
+          "label": "When does it need to be live?",
+          "type": "date"
+        },
+        {
+          "kind": "field",
+          "key": "decision",
+          "label": "Who makes the final call?",
+          "type": "text",
+          "placeholder": "Me, with our co-founder"
+        },
+        {
+          "kind": "field",
+          "key": "referral",
+          "label": "How did you find us?",
+          "type": "choice",
+          "display": "dropdown",
+          "options": [
+            {
+              "value": "google",
+              "label": "Google"
+            },
+            {
+              "value": "referral",
+              "label": "Referral"
+            },
+            {
+              "value": "social-media",
+              "label": "Social media"
+            },
+            {
+              "value": "saw-your-work",
+              "label": "Saw your work"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "Brief received, {name}.",
+      "body": "We’ll read it properly and come back within two days with questions and a ballpark."
+    }
+  ]
+}

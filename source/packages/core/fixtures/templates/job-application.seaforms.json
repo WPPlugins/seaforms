@@ -1,0 +1,209 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_l7h4r3jb4b",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Send application"
+    },
+    "estimatedSeconds": 240,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "about-you",
+      "title": "About you",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Full name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "phone",
+          "label": "Phone",
+          "type": "phone",
+          "defaultCountry": "AU",
+          "required": true,
+          "placeholder": "0412 555 019",
+          "autocomplete": "tel"
+        },
+        {
+          "kind": "field",
+          "key": "city",
+          "label": "Where are you based?",
+          "type": "text",
+          "required": true,
+          "placeholder": "Melbourne"
+        }
+      ]
+    },
+    {
+      "id": "the-role",
+      "title": "The role",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "role",
+          "label": "Which role?",
+          "type": "choice",
+          "display": "dropdown",
+          "options": [
+            {
+              "value": "product-designer",
+              "label": "Product designer"
+            },
+            {
+              "value": "frontend-engineer",
+              "label": "Frontend engineer"
+            },
+            {
+              "value": "customer-success-lead",
+              "label": "Customer success lead"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "experience",
+          "label": "Years of experience",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "0-2",
+              "label": "0–2"
+            },
+            {
+              "value": "3-5",
+              "label": "3–5"
+            },
+            {
+              "value": "6-plus",
+              "label": "6+"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "portfolio",
+          "label": "Portfolio link",
+          "type": "url",
+          "required": true,
+          "placeholder": "yourname.design",
+          "visibleWhen": {
+            "field": "role",
+            "op": "eq",
+            "value": "product-designer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "your-cv",
+      "title": "Your CV",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "cv",
+          "label": "CV",
+          "type": "file",
+          "accept": [
+            ".pdf",
+            ".doc",
+            ".docx"
+          ],
+          "maxSizeMB": 10,
+          "required": true,
+          "help": "PDF or Word, up to 10 MB."
+        },
+        {
+          "kind": "field",
+          "key": "why",
+          "label": "Why this role?",
+          "type": "textarea",
+          "placeholder": "Two or three sentences is perfect."
+        }
+      ]
+    },
+    {
+      "id": "last-questions",
+      "title": "Last questions",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "rights",
+          "label": "Do you have the right to work here?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "id-need-sponsorship",
+              "label": "I’d need sponsorship"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "notice",
+          "label": "When could you start?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "straight-away",
+              "label": "Straight away"
+            },
+            {
+              "value": "in-2-weeks",
+              "label": "In 2 weeks"
+            },
+            {
+              "value": "in-a-month-or-more",
+              "label": "In a month or more"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "Application sent, {name}.",
+      "body": "Thanks for taking the time. You’ll hear from a real person within a week."
+    }
+  ]
+}

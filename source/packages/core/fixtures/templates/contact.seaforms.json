@@ -1,0 +1,90 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_brqy3i3usl",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": false,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Send message"
+    },
+    "estimatedSeconds": 60,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "get-in-touch",
+      "title": "Get in touch",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "topic",
+          "label": "What’s it about?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "sales",
+              "label": "Sales"
+            },
+            {
+              "value": "support",
+              "label": "Support"
+            },
+            {
+              "value": "press",
+              "label": "Press"
+            },
+            {
+              "value": "something-else",
+              "label": "Something else"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "message",
+          "label": "Message",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "How can we help?"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "Thanks, {name}.",
+      "body": "Your message is with the right person. We usually reply the same day."
+    }
+  ]
+}

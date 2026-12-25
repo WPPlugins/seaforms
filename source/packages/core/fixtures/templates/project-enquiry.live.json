@@ -1,0 +1,136 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_c2ymyo7vwv",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@halden.studio"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New start a project submission"
+    },
+    {
+      "id": "alert-the-partners-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@halden.studio"
+        ]
+      },
+      "when": {
+        "field": "budget",
+        "op": "eq",
+        "value": "25k-plus"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "Thanks, {name}.",
+      "body": "We’ll reply within one business day with a rough scope and a couple of times to talk.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "mailchimp",
+      "provider": "mailchimp",
+      "connectionId": "con_mailchimp",
+      "action": "subscribe",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "first_name",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "audience": "main",
+        "doubleOptIn": true
+      },
+      "when": {
+        "field": "journal",
+        "op": "eq",
+        "value": true
+      }
+    },
+    {
+      "id": "hubspot",
+      "provider": "hubspot",
+      "connectionId": "con_hubspot",
+      "action": "add_contact",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "firstname",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "create": "deal",
+        "pipeline": "default",
+        "stage": "appointmentscheduled"
+      }
+    },
+    {
+      "id": "notion",
+      "provider": "notion",
+      "connectionId": "con_notion",
+      "action": "add_page",
+      "mapping": [
+        {
+          "target": "Submitted",
+          "source": {
+            "meta": "submitted_at"
+          }
+        },
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "Name",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {}
+    }
+  ]
+}

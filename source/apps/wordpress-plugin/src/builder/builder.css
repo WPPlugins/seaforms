@@ -1,0 +1,40 @@
+/*
+ * The builder's look (@seaforms/builder, WordPress skin), drawn in wp-admin itself, in a box of its
+ * own (#seaforms-builder) that fills what the admin page or the editor's layer gives it (admin.css).
+ */
+@import "@seaforms/builder/builder.css";
+
+#seaforms-builder { height: 100%; }
+
+/*
+ * wp-admin styles bare elements (wp-admin/css/forms.css, common.css): text boxes, selects and
+ * checkboxes, p, a, headings, lists, code. Inside the builder each property it sets goes back to what
+ * the builder's own Tailwind layers say, or the browser's own default, as in any other panel:
+ * `revert-layer` here drops every unlayered rule for that property, wp-admin's included.
+ *
+ * One ID and an element outweigh any of wp-admin's rules (none name an ID that reaches here), and
+ * lose to the builder's own rules, which the build raises by the same ID (vite.config.ts). The
+ * builder's colours are its own classes' or inherited, so colour is reset only where wp-admin sets one
+ * on elements the builder leaves bare (links, headings).
+ */
+#seaforms-builder :is(input, select, textarea, button) {
+  box-sizing: revert-layer; font-family: revert-layer; font-size: revert-layer; font-weight: revert-layer; line-height: revert-layer;
+  margin: revert-layer; padding: revert-layer; width: revert-layer; height: revert-layer; min-width: revert-layer; min-height: revert-layer; max-width: revert-layer;
+  border: revert-layer; border-radius: revert-layer; box-shadow: revert-layer; background: revert-layer; outline: revert-layer;
+  appearance: revert-layer; display: revert-layer; vertical-align: revert-layer; text-align: revert-layer; clear: revert-layer; cursor: revert-layer;
+  overflow: revert-layer; resize: revert-layer; direction: revert-layer; transition: revert-layer;
+}
+#seaforms-builder input::before, #seaforms-builder input::after {
+  content: revert-layer; float: revert-layer; display: revert-layer; vertical-align: revert-layer; width: revert-layer; height: revert-layer;
+  margin: revert-layer; border-radius: revert-layer; background: revert-layer; outline: revert-layer;
+}
+#seaforms-builder ::placeholder { color: revert-layer; }
+#seaforms-builder ::-webkit-datetime-edit { line-height: revert-layer; }
+#seaforms-builder :is(p, h1, h2, h3, h4, h5, h6, ul, ol, li, dl, dd, code, kbd, pre, label, hr, table, th, td, img, small) {
+  margin: revert-layer; padding: revert-layer; border: revert-layer; background: revert-layer;
+  font-family: revert-layer; font-size: revert-layer; font-weight: revert-layer; line-height: revert-layer;
+  list-style: revert-layer; vertical-align: revert-layer; cursor: revert-layer; direction: revert-layer; display: revert-layer;
+}
+#seaforms-builder :is(h1, h2, h3, h4, h5, h6) { color: revert-layer; }
+#seaforms-builder a { color: revert-layer; text-decoration: revert-layer; transition: revert-layer; box-shadow: revert-layer; outline: revert-layer; }
+#seaforms-builder div { outline: revert-layer; }

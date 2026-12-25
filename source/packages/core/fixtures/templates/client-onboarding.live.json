@@ -1,0 +1,101 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_zzz7sszfxt",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@halden.studio"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New welcome aboard submission"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "All in, {name}. Thank you.",
+      "body": "Everything is in our project space. We’ll send a kickoff agenda within two days.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "notion",
+      "provider": "notion",
+      "connectionId": "con_notion",
+      "action": "add_page",
+      "mapping": [
+        {
+          "target": "Submitted",
+          "source": {
+            "meta": "submitted_at"
+          }
+        },
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "Name",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {}
+    },
+    {
+      "id": "google-drive",
+      "provider": "google-drive",
+      "connectionId": "con_google-drive",
+      "action": "save_files",
+      "mapping": [
+        {
+          "target": "folder",
+          "source": {
+            "template": "{name|Client}"
+          }
+        }
+      ],
+      "options": {}
+    },
+    {
+      "id": "asana",
+      "provider": "asana",
+      "connectionId": "con_asana",
+      "action": "create_task",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        }
+      ],
+      "options": {}
+    }
+  ],
+  "partials": {
+    "enabled": true,
+    "retentionDays": 30
+  }
+}

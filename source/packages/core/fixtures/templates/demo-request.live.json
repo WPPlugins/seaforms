@@ -1,0 +1,96 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_p5b3tef56u",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@vector.dev"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New see it in action submission"
+    },
+    {
+      "id": "alert-the-sales-lead-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@vector.dev"
+        ]
+      },
+      "when": {
+        "field": "team",
+        "op": "eq",
+        "value": "200-plus"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "You’re booked, {name}.",
+      "body": "The invite is in your inbox. You’ll meet a product specialist, not a sales script.",
+      "includeAnswers": true
+    },
+    {
+      "id": "demo",
+      "toField": "email",
+      "when": {
+        "field": "team",
+        "op": "eq",
+        "value": "1-10"
+      },
+      "subject": "Your 6-minute demo, {name}",
+      "body": "Here's the recorded demo: https://example.com/demo\n\nAnd your free trial: https://example.com/trial\n\nSmall teams are usually set up in an afternoon. Reply if you get stuck."
+    }
+  ],
+  "integrations": [
+    {
+      "id": "hubspot",
+      "provider": "hubspot",
+      "connectionId": "con_hubspot",
+      "action": "add_contact",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "firstname",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "create": "deal",
+        "pipeline": "default",
+        "stage": "appointmentscheduled"
+      }
+    }
+  ],
+  "booking": {
+    "provider": "cal-com",
+    "connectionId": "con_cal-com",
+    "eventType": "intro-call-20"
+  }
+}

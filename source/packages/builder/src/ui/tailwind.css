@@ -1,0 +1,163 @@
+/*
+ * Tailwind for the builder, namespaced so it lives beside any host's own Tailwind (the app's is
+ * unprefixed) without touching it: utilities are written `sf:flex`, theme variables come out as
+ * `--sf-…`. Only the theme and the utilities: no Preflight, so nothing resets the host's panel.
+ * prefix() goes on the theme import because it marks that file's @theme blocks, and the prefix is
+ * then the whole build's (utilities.css has no @theme). source(none) turns off scanning the host's
+ * own project; the @source below scans the builder's src and nothing else.
+ *
+ * Tailwind-styled parts (shadcn-registry components, assistant-ui's Elements) sit inside an element
+ * with the class `sfb-ui`: that's where shadcn's tokens and a small reset live (below). Layout
+ * utilities work anywhere in `.sfb`; colours and corners only inside `.sfb-ui`. Popovers and tooltips
+ * portal into the builder's own `.sfb-ui` layer (aui/portal.tsx), not document.body, so they keep
+ * the skin.
+ *
+ * Layers: the utilities sit in the `utilities` layer and builder.css's own rules are unlayered, so on
+ * the same element a builder.css rule always beats a `sf:` utility. builder.css's element rules
+ * (buttons, headings) stay out of `.sfb-ui` for that reason.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(sf);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+/* animate-in/out, fade, zoom, slide, collapsible (its build for a prefixed Tailwind); and shimmer. */
+@import "tw-animate-css/prefix";
+@import "tw-shimmer";
+@source "../";
+
+/* The builder's dark looks: Webflow's (always dark) and Framer's or the app's dark theme. */
+@custom-variant dark (&:where(.sfb[data-skin="webflow"], .sfb[data-skin="webflow"] *, .sfb[data-theme="dark"], .sfb[data-theme="dark"] *));
+/* Open and closed as Radix (data-state) and Base UI (data-open, data-closed) mark them, as shadcn's CLI sets them up. */
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+
+/*
+ * shadcn's tokens (ui.shadcn.com/docs/theming), each from the skin's --sfb-* token, so whatever's
+ * inside `.sfb-ui` wears Framer's, Webflow's, WordPress's or the app's look. They're set on `.sfb-ui`,
+ * never on `.sfb` or :root: the app has its own --card and --muted on :root, which the app's skin
+ * reads on `.sfb`, so the same names there would make a loop (and on :root, change the app).
+ */
+.sfb-ui {
+  --background: var(--sfb-bg);
+  --foreground: var(--sfb-text);
+  --card: var(--sfb-surface);
+  --card-foreground: var(--sfb-text);
+  --popover: var(--sfb-panel);
+  --popover-foreground: var(--sfb-text);
+  --primary: var(--sfb-accent);
+  --primary-foreground: var(--sfb-accent-text);
+  --secondary: var(--sfb-raised);
+  --secondary-foreground: var(--sfb-text);
+  --muted: var(--sfb-surface);
+  --muted-foreground: var(--sfb-muted);
+  --accent: var(--sfb-raised);
+  --accent-foreground: var(--sfb-text);
+  --destructive: var(--sfb-danger);
+  --border: var(--sfb-line);
+  --input: var(--sfb-line);
+  --ring: var(--sfb-accent);
+  --radius: var(--sfb-radius-lg);
+
+  /*
+   * The same under Tailwind's own names, as shadcn's @theme gives them: the Elements also write
+   * var(--color-muted) or var(--radius-md) by hand, and with the prefix Tailwind's are --sf-color-….
+   * shadcn's scale has --radius as lg; md (buttons, inputs) is the skin's control corner.
+   */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: var(--sfb-radius);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /*
+   * Tailwind's type scale from the skin's own text size: text-sm is the panel's body text (12px in
+   * Webflow and Framer, 14px in WordPress and the app, where it's Tailwind's own) and the rest keep
+   * Tailwind's proportions to it, so parts written for a 14px page read right in a 12px panel.
+   */
+  --sf-text-xs: calc(var(--sfb-size) * 6 / 7);
+  --sf-text-sm: var(--sfb-size);
+  --sf-text-base: calc(var(--sfb-size) * 8 / 7);
+  --sf-text-lg: calc(var(--sfb-size) * 9 / 7);
+  --sf-text-xl: calc(var(--sfb-size) * 10 / 7);
+  --sf-text-2xl: calc(var(--sfb-size) * 12 / 7);
+}
+
+/* The utilities read those (`inline` puts the var() in the utility, so it resolves on the element). */
+@theme inline {
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-popover: var(--color-popover);
+  --color-popover-foreground: var(--color-popover-foreground);
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-destructive: var(--color-destructive);
+  --color-border: var(--color-border);
+  --color-input: var(--color-input);
+  --color-ring: var(--color-ring);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+  --radius-4xl: var(--radius-4xl);
+  --font-sans: var(--sfb-font);
+  --font-mono: var(--sfb-mono);
+
+  /* Base UI's collapsible sets --collapsible-panel-height, which tw-animate-css's keyframes don't read. */
+  @keyframes collapsible-down {
+    from { height: 0; }
+    to { height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto)); }
+  }
+  @keyframes collapsible-up {
+    from { height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto)); }
+    to { height: 0; }
+  }
+}
+
+/*
+ * The reset Tailwind-styled parts expect (a small part of Preflight), only inside `.sfb-ui` and at
+ * no specificity, in the base layer so every utility beats it.
+ */
+@layer base {
+  :where(.sfb-ui, .sfb-ui *), :where(.sfb-ui *)::before, :where(.sfb-ui *)::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  :where(.sfb-ui) :where(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: inherit; }
+  :where(.sfb-ui) :where(ol, ul, menu) { list-style: none; }
+  :where(.sfb-ui) :where(a) { color: inherit; text-decoration: inherit; }
+  :where(.sfb-ui) :where(b, strong) { font-weight: bolder; }
+  :where(.sfb-ui) :where(code, kbd, samp, pre) { font-family: var(--sfb-mono); font-size: 1em; }
+  :where(.sfb-ui) :where(table) { border-collapse: collapse; text-indent: 0; border-color: inherit; }
+  :where(.sfb-ui) :where(img, svg, video, canvas, audio, iframe, embed, object) { display: block; vertical-align: middle; }
+  :where(.sfb-ui) :where(img, video) { max-width: 100%; height: auto; }
+  :where(.sfb-ui) :where(button, input, select, optgroup, textarea) { font: inherit; letter-spacing: inherit; color: inherit; background-color: transparent; border-radius: 0; opacity: 1; }
+  :where(.sfb-ui) :where(button:not(:disabled), [role="button"]:not(:disabled)) { cursor: pointer; }
+  :where(.sfb-ui) :where(textarea) { resize: vertical; }
+  :where(.sfb-ui) ::placeholder { opacity: 1; color: color-mix(in oklab, currentcolor 50%, transparent); }
+}

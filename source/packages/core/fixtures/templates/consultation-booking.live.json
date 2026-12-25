@@ -1,0 +1,103 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_ac4wo73jsi",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@meridian.coach"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New book a consultation submission"
+    },
+    {
+      "id": "alert-the-team-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@meridian.coach"
+        ]
+      },
+      "when": {
+        "field": "length",
+        "op": "eq",
+        "value": "60-min"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "See you soon, {name}.",
+      "body": "The invite and a short prep list are in your inbox. Reschedule any time from the email.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "hubspot",
+      "provider": "hubspot",
+      "connectionId": "con_hubspot",
+      "action": "add_contact",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "firstname",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "create": "deal",
+        "pipeline": "default",
+        "stage": "appointmentscheduled"
+      }
+    }
+  ],
+  "booking": {
+    "provider": "cal-com",
+    "connectionId": "con_cal-com",
+    "eventType": "intro-call-20",
+    "routes": [
+      {
+        "when": {
+          "field": "topic",
+          "op": "eq",
+          "value": "selling-the-business"
+        },
+        "eventType": "senior-adviser-30"
+      },
+      {
+        "when": {
+          "field": "length",
+          "op": "eq",
+          "value": "60-min"
+        },
+        "eventType": "consult-60"
+      }
+    ]
+  }
+}

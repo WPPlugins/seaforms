@@ -1,0 +1,134 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_nnkkad2xi5",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@northwind.co"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New let’s see if we’re a fit submission"
+    },
+    {
+      "id": "alert-the-sales-lead-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@northwind.co"
+        ]
+      },
+      "when": {
+        "field": "team",
+        "op": "eq",
+        "value": "51-plus"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "You’re booked, {name}.",
+      "body": "A calendar invite is on its way, with a link to add anyone else from your team.",
+      "includeAnswers": true
+    },
+    {
+      "id": "guide",
+      "toField": "email",
+      "when": {
+        "field": "budget",
+        "op": "eq",
+        "value": "under-1k"
+      },
+      "subject": "Your setup guide, {name}",
+      "body": "Here's our setup guide: https://example.com/setup-guide\n\nAnd a recorded walkthrough: https://example.com/walkthrough\n\nReply to this email any time and a real person will answer."
+    }
+  ],
+  "integrations": [
+    {
+      "id": "mailchimp",
+      "provider": "mailchimp",
+      "connectionId": "con_mailchimp",
+      "action": "subscribe",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "first_name",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "audience": "main",
+        "doubleOptIn": true
+      },
+      "when": {
+        "all": [
+          {
+            "field": "budget",
+            "op": "eq",
+            "value": "under-1k"
+          },
+          {
+            "field": "tips",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "hubspot",
+      "provider": "hubspot",
+      "connectionId": "con_hubspot",
+      "action": "add_contact",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "firstname",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "create": "deal",
+        "pipeline": "default",
+        "stage": "appointmentscheduled"
+      }
+    }
+  ],
+  "booking": {
+    "provider": "cal-com",
+    "connectionId": "con_cal-com",
+    "eventType": "intro-call-20"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_zewgtboxyx",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": false,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Subscribe"
+    },
+    "estimatedSeconds": 10,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "subscribe",
+      "title": "Subscribe",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "first",
+          "label": "First name",
+          "type": "text",
+          "placeholder": "Maya",
+          "autocomplete": "given-name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "topics",
+          "label": "I’m interested in",
+          "type": "choice",
+          "display": "chips",
+          "multiple": true,
+          "options": [
+            {
+              "value": "design",
+              "label": "Design"
+            },
+            {
+              "value": "development",
+              "label": "Development"
+            },
+            {
+              "value": "running-a-studio",
+              "label": "Running a studio"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "You’re in, {first}.",
+      "body": "Check your inbox to confirm. The next issue goes out on the first Tuesday of the month."
+    }
+  ]
+}

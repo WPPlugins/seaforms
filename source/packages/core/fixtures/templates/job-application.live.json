@@ -1,0 +1,108 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_l7h4r3jb4b",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@arcwell.com"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New join the team submission"
+    },
+    {
+      "id": "alert-that-hiring-manager-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@arcwell.com"
+        ]
+      },
+      "when": {
+        "field": "role",
+        "op": "answered"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "Application sent, {name}.",
+      "body": "Thanks for taking the time. You’ll hear from a real person within a week.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "airtable",
+      "provider": "airtable",
+      "connectionId": "con_airtable",
+      "action": "add_record",
+      "mapping": [
+        {
+          "target": "Submitted",
+          "source": {
+            "meta": "submitted_at"
+          }
+        },
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "Name",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {}
+    },
+    {
+      "id": "notion",
+      "provider": "notion",
+      "connectionId": "con_notion",
+      "action": "add_page",
+      "mapping": [
+        {
+          "target": "Submitted",
+          "source": {
+            "meta": "submitted_at"
+          }
+        },
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "Name",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {}
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_kbf2qzc56d",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@monolith.design"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New tell us about your new site submission"
+    },
+    {
+      "id": "alert-the-founders-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@monolith.design"
+        ]
+      },
+      "when": {
+        "field": "budget",
+        "op": "eq",
+        "value": "15k-plus"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "Brief received, {name}.",
+      "body": "We’ll read it properly and come back within two days with questions and a ballpark.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "notion",
+      "provider": "notion",
+      "connectionId": "con_notion",
+      "action": "add_page",
+      "mapping": [
+        {
+          "target": "Submitted",
+          "source": {
+            "meta": "submitted_at"
+          }
+        },
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "Name",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {}
+    },
+    {
+      "id": "hubspot",
+      "provider": "hubspot",
+      "connectionId": "con_hubspot",
+      "action": "add_contact",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "firstname",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "create": "deal",
+        "pipeline": "default",
+        "stage": "appointmentscheduled"
+      }
+    },
+    {
+      "id": "google-sheets",
+      "provider": "google-sheets",
+      "connectionId": "con_google-sheets",
+      "action": "append_row",
+      "mapping": [],
+      "options": {}
+    }
+  ]
+}

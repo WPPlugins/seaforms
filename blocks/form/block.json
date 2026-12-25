@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "seaforms/form",
+  "version": "0.1.0",
+  "title": "Seaforms form",
+  "category": "widgets",
+  "description": "A form drawn right into the page, in your theme's own look.",
+  "keywords": ["form", "contact", "quote", "booking", "payment"],
+  "textdomain": "seaforms",
+  "attributes": {
+    "formId": { "type": "string", "default": "" }
+  },
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"],
+    "spacing": { "margin": true, "padding": true }
+  },
+  "editorScript": "seaforms-block-editor",
+  "render": "file:./render.php"
+}

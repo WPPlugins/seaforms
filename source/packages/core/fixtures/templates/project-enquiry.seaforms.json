@@ -1,0 +1,209 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_c2ymyo7vwv",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Send enquiry"
+    },
+    "estimatedSeconds": 120,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "about-you",
+      "title": "About you",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Work email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        }
+      ]
+    },
+    {
+      "id": "your-project",
+      "title": "Your project",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "services",
+          "label": "What do you need?",
+          "type": "choice",
+          "display": "chips",
+          "multiple": true,
+          "options": [
+            {
+              "value": "website",
+              "label": "Website"
+            },
+            {
+              "value": "brand",
+              "label": "Brand"
+            },
+            {
+              "value": "product",
+              "label": "Product"
+            },
+            {
+              "value": "content",
+              "label": "Content"
+            }
+          ],
+          "minSelected": 1,
+          "required": true,
+          "help": "Pick as many as you like."
+        },
+        {
+          "kind": "field",
+          "key": "brief",
+          "label": "Tell us a little more",
+          "type": "textarea",
+          "required": true,
+          "help": "A few lines is plenty.",
+          "placeholder": "A new marketing site for our launch, plus a refreshed brand."
+        }
+      ]
+    },
+    {
+      "id": "budget-and-timing",
+      "title": "Budget & timing",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "budget",
+          "label": "Budget",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "under-10k",
+              "label": "Under $10k"
+            },
+            {
+              "value": "10k-25k",
+              "label": "$10k–$25k"
+            },
+            {
+              "value": "25k-plus",
+              "label": "$25k+"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "start",
+          "label": "When do you want to start?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "this-month",
+              "label": "This month"
+            },
+            {
+              "value": "this-quarter",
+              "label": "This quarter"
+            },
+            {
+              "value": "just-exploring",
+              "label": "Just exploring"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "launch",
+          "label": "Target launch date",
+          "type": "date",
+          "help": "Only if you have one in mind.",
+          "visibleWhen": {
+            "field": "start",
+            "op": "in",
+            "value": [
+              "this-month",
+              "this-quarter"
+            ]
+          },
+          "min": "today"
+        }
+      ]
+    },
+    {
+      "id": "last-details",
+      "title": "Last details",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "referral",
+          "label": "How did you hear about us?",
+          "type": "choice",
+          "display": "dropdown",
+          "options": [
+            {
+              "value": "google",
+              "label": "Google"
+            },
+            {
+              "value": "a-friend-or-client",
+              "label": "A friend or client"
+            },
+            {
+              "value": "instagram",
+              "label": "Instagram"
+            },
+            {
+              "value": "dribbble",
+              "label": "Dribbble"
+            },
+            {
+              "value": "somewhere-else",
+              "label": "Somewhere else"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "key": "journal",
+          "label": "Monthly journal",
+          "type": "consent",
+          "body": "Send me the studio’s monthly journal",
+          "labelHidden": true
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "Thanks, {name}.",
+      "body": "We’ll reply within one business day with a rough scope and a couple of times to talk."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@seaforms/core",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Seaforms form schema, publish checker and logic engine (docs/schema.md).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./error-report": "./src/error-report.ts",
+    "./schema/form.json": "./schema/form.schema.json",
+    "./schema/live.json": "./schema/live.schema.json"
+  },
+  "dependencies": {
+    "zod": "4"
+  },
+  "files": [
+    "src",
+    "schema"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "5"
+  }
+}

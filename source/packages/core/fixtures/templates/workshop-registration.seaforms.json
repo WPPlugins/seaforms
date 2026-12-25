@@ -1,0 +1,187 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_dvowhuihck",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Pay {total}"
+    },
+    "estimatedSeconds": 60,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "your-seats",
+      "title": "Your seats",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "session",
+          "label": "Session",
+          "type": "choice",
+          "display": "cards",
+          "options": [
+            {
+              "value": "saturday-morning",
+              "label": "Saturday morning",
+              "description": "9am to 12pm"
+            },
+            {
+              "value": "saturday-afternoon",
+              "label": "Saturday afternoon",
+              "description": "1pm to 4pm"
+            },
+            {
+              "value": "sunday-morning",
+              "label": "Sunday morning",
+              "description": "9am to 12pm"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "seats",
+          "label": "Seats",
+          "type": "quantity",
+          "min": 1,
+          "max": 6,
+          "unitPrice": 95,
+          "default": 1,
+          "help": "$95 each, everything included"
+        },
+        {
+          "kind": "field",
+          "key": "level",
+          "label": "Have you thrown before?",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "a-little",
+              "label": "A little"
+            },
+            {
+              "value": "yes",
+              "label": "Yes"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "key": "diet",
+          "label": "Dietary needs",
+          "type": "choice",
+          "display": "chips",
+          "multiple": true,
+          "options": [
+            {
+              "value": "vegetarian",
+              "label": "Vegetarian"
+            },
+            {
+              "value": "vegan",
+              "label": "Vegan"
+            },
+            {
+              "value": "gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "dairy-free",
+              "label": "Dairy free"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "your-details-and-pay",
+      "title": "Your details & pay",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "guests",
+          "label": "Names of everyone coming",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "Sam Lee, Priya Raman",
+          "visibleWhen": {
+            "field": "seats",
+            "op": "gt",
+            "value": 1
+          }
+        },
+        {
+          "kind": "field",
+          "key": "updates",
+          "label": "Tell me when new workshops open",
+          "type": "consent",
+          "body": "Tell me when new workshops open"
+        },
+        {
+          "kind": "content",
+          "id": "order",
+          "type": "summary",
+          "summary": {
+            "title": "Your booking",
+            "lines": "all",
+            "showDeposit": false,
+            "showBalance": false
+          }
+        },
+        {
+          "kind": "field",
+          "key": "pay",
+          "label": "Pay now",
+          "type": "payment",
+          "required": true,
+          "amount": {
+            "from": "total"
+          },
+          "receiptEmailField": "email"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "You’re booked in, {name}.",
+      "body": "Your receipt and a what-to-wear note are in your inbox. Bring clothes you don’t mind getting muddy."
+    }
+  ]
+}

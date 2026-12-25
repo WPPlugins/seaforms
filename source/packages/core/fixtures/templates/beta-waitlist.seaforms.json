@@ -1,0 +1,115 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_lxftndbdxh",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "conversational",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Join the waitlist"
+    },
+    "estimatedSeconds": 30,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "you",
+      "title": "You",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "What’s your email?",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "role",
+          "label": "What do you do?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "founder",
+              "label": "Founder"
+            },
+            {
+              "value": "designer",
+              "label": "Designer"
+            },
+            {
+              "value": "developer",
+              "label": "Developer"
+            },
+            {
+              "value": "marketer",
+              "label": "Marketer"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "team",
+          "label": "How big is your team?",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "just-me",
+              "label": "Just me"
+            },
+            {
+              "value": "2-10",
+              "label": "2–10"
+            },
+            {
+              "value": "11-plus",
+              "label": "11+"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "almost-there",
+      "title": "Almost there",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "referrer",
+          "label": "Did someone send you?",
+          "type": "email",
+          "help": "Tell us who sent you and we’ll invite you both sooner.",
+          "placeholder": "friend@company.com"
+        },
+        {
+          "kind": "field",
+          "key": "use",
+          "label": "What would you use it for first?",
+          "type": "textarea",
+          "placeholder": "Replacing our onboarding emails."
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "You’re on the list.",
+      "body": "We’ll email you when your invite is ready."
+    }
+  ]
+}

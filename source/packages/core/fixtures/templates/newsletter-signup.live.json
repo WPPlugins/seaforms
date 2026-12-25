@@ -1,0 +1,112 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_zewgtboxyx",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@fieldnote.xyz"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New get the journal submission"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "You’re in, {first}.",
+      "body": "Check your inbox to confirm. The next issue goes out on the first Tuesday of the month.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "mailchimp",
+      "provider": "mailchimp",
+      "connectionId": "con_mailchimp",
+      "action": "subscribe",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "first_name",
+          "source": {
+            "field": "first"
+          }
+        }
+      ],
+      "options": {
+        "audience": "main",
+        "doubleOptIn": true
+      }
+    },
+    {
+      "id": "kit",
+      "provider": "kit",
+      "connectionId": "con_kit",
+      "action": "subscribe",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "first_name",
+          "source": {
+            "field": "first"
+          }
+        }
+      ],
+      "options": {
+        "audience": "main",
+        "doubleOptIn": true
+      }
+    },
+    {
+      "id": "beehiiv",
+      "provider": "beehiiv",
+      "connectionId": "con_beehiiv",
+      "action": "upsert_member",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "first_name",
+          "source": {
+            "field": "first"
+          }
+        }
+      ],
+      "options": {
+        "audience": "main",
+        "doubleOptIn": true
+      }
+    }
+  ]
+}

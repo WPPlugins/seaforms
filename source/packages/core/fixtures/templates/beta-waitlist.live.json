@@ -1,0 +1,94 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_lxftndbdxh",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@orbit.so"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New join the beta submission"
+    },
+    {
+      "id": "alert-the-founders-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@orbit.so"
+        ]
+      },
+      "when": {
+        "field": "team",
+        "op": "eq",
+        "value": "11-plus"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "You’re on the list.",
+      "body": "We’ll email you when your invite is ready.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "kit",
+      "provider": "kit",
+      "connectionId": "con_kit",
+      "action": "subscribe",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        }
+      ],
+      "options": {
+        "audience": "main",
+        "doubleOptIn": true
+      }
+    },
+    {
+      "id": "airtable",
+      "provider": "airtable",
+      "connectionId": "con_airtable",
+      "action": "add_record",
+      "mapping": [
+        {
+          "target": "Submitted",
+          "source": {
+            "meta": "submitted_at"
+          }
+        },
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        }
+      ],
+      "options": {}
+    }
+  ]
+}

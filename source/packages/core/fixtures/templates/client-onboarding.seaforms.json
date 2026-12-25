@@ -1,0 +1,275 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_zzz7sszfxt",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Send to the studio"
+    },
+    "estimatedSeconds": 600,
+    "requiredMarker": "optional-label",
+    "badge": false,
+    "saveResume": true
+  },
+  "steps": [
+    {
+      "id": "your-business",
+      "title": "Your business",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "business",
+          "label": "Business name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Northwind",
+          "autocomplete": "organization"
+        },
+        {
+          "kind": "field",
+          "key": "website",
+          "label": "Current website",
+          "type": "url",
+          "placeholder": "northwind.co"
+        },
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Main contact",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Contact email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        }
+      ]
+    },
+    {
+      "id": "your-brand",
+      "title": "Your brand",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "logo",
+          "label": "Logo files",
+          "type": "file",
+          "accept": [
+            ".svg",
+            ".png"
+          ],
+          "maxSizeMB": 25,
+          "required": true,
+          "help": "SVG or PNG, the more versions the better.",
+          "maxFiles": 10
+        },
+        {
+          "kind": "field",
+          "key": "colours",
+          "label": "Brand colours",
+          "type": "text",
+          "help": "Hex codes or just describe them.",
+          "placeholder": "#1D4ED8, warm sand, charcoal"
+        },
+        {
+          "kind": "field",
+          "key": "fonts",
+          "label": "Fonts you use",
+          "type": "text",
+          "placeholder": "Inter, Tiempos Headline"
+        },
+        {
+          "kind": "field",
+          "key": "guide",
+          "label": "Brand guidelines",
+          "type": "file",
+          "accept": [
+            ".pdf"
+          ],
+          "maxSizeMB": 25,
+          "help": "PDF, if you have one."
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Access",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "platform",
+          "label": "Where is your site built?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "framer",
+              "label": "Framer"
+            },
+            {
+              "value": "webflow",
+              "label": "Webflow"
+            },
+            {
+              "value": "wordpress",
+              "label": "WordPress"
+            },
+            {
+              "value": "not-sure",
+              "label": "Not sure"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "wpadmin",
+          "label": "WordPress admin address",
+          "type": "url",
+          "placeholder": "northwind.co/wp-admin",
+          "visibleWhen": {
+            "field": "platform",
+            "op": "eq",
+            "value": "wordpress"
+          }
+        },
+        {
+          "kind": "field",
+          "key": "registrar",
+          "label": "Where is your domain registered?",
+          "type": "choice",
+          "display": "dropdown",
+          "options": [
+            {
+              "value": "godaddy",
+              "label": "GoDaddy"
+            },
+            {
+              "value": "namecheap",
+              "label": "Namecheap"
+            },
+            {
+              "value": "cloudflare",
+              "label": "Cloudflare"
+            },
+            {
+              "value": "squarespace",
+              "label": "Squarespace"
+            },
+            {
+              "value": "i-dont-know",
+              "label": "I don’t know"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "key": "invited",
+          "label": "I’ve invited hello@halden.studio as an editor",
+          "type": "consent",
+          "body": "I’ve invited hello@halden.studio as an editor",
+          "required": true,
+          "messages": {
+            "required": "Please invite us so we can start building."
+          }
+        }
+      ]
+    },
+    {
+      "id": "goals",
+      "title": "Goals",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "goal",
+          "label": "What should the new site do first?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "more-enquiries",
+              "label": "More enquiries"
+            },
+            {
+              "value": "sell-online",
+              "label": "Sell online"
+            },
+            {
+              "value": "look-credible",
+              "label": "Look credible"
+            },
+            {
+              "value": "hire-people",
+              "label": "Hire people"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "audience",
+          "label": "Who are your best customers?",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "Practice managers at dental clinics with 3–10 chairs."
+        },
+        {
+          "kind": "field",
+          "key": "likes",
+          "label": "Sites you like, and why",
+          "type": "textarea",
+          "placeholder": "linear.app for the calm, stripe.com for the detail."
+        },
+        {
+          "kind": "field",
+          "key": "launch",
+          "label": "Ideal launch date",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "sign-off",
+      "title": "Sign-off",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "approver",
+          "label": "Who signs off on the work?",
+          "type": "text",
+          "placeholder": "Jess Park, Head of Marketing"
+        },
+        {
+          "kind": "field",
+          "key": "notes",
+          "label": "Anything else we should know?",
+          "type": "textarea"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "All in, {name}. Thank you.",
+      "body": "Everything is in our project space. We’ll send a kickoff agenda within two days."
+    }
+  ]
+}

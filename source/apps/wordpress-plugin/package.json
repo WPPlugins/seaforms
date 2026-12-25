@@ -1,0 +1,28 @@
+{
+  "name": "@seaforms/wordpress-plugin",
+  "version": "0.1.6",
+  "private": true,
+  "type": "module",
+  "description": "Seaforms for WordPress: the plugin (PHP), its block and shortcode, the builder it ships, and the scripts it runs.",
+  "dependencies": {
+    "@seaforms/builder": "workspace:*",
+    "@seaforms/core": "workspace:*",
+    "@seaforms/react": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "esbuild": "0.28.2",
+    "postcss": "8.5.33",
+    "typescript": "5",
+    "vite": "8.3.8"
+  }
+}

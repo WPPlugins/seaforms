@@ -1,0 +1,111 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_brqy3i3usl",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@obsidian.studio"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New say hello submission"
+    },
+    {
+      "id": "alert-the-sales-team-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@obsidian.studio"
+        ]
+      },
+      "when": {
+        "field": "topic",
+        "op": "eq",
+        "value": "sales"
+      },
+      "include": "all"
+    },
+    {
+      "id": "route-support",
+      "channel": {
+        "type": "email",
+        "to": [
+          "support@obsidian.studio"
+        ],
+        "replyToField": "email"
+      },
+      "when": {
+        "field": "topic",
+        "op": "eq",
+        "value": "support"
+      },
+      "include": "all"
+    },
+    {
+      "id": "route-press",
+      "channel": {
+        "type": "email",
+        "to": [
+          "press@obsidian.studio"
+        ]
+      },
+      "when": {
+        "field": "topic",
+        "op": "eq",
+        "value": "press"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "Thanks, {name}.",
+      "body": "Your message is with the right person. We usually reply the same day.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "hubspot",
+      "provider": "hubspot",
+      "connectionId": "con_hubspot",
+      "action": "add_contact",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "firstname",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "create": "deal",
+        "pipeline": "default",
+        "stage": "appointmentscheduled"
+      }
+    }
+  ]
+}

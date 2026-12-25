@@ -1,0 +1,153 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_7jdxjqd3vp",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Pay {total}"
+    },
+    "estimatedSeconds": 50,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "tickets",
+      "title": "Tickets",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "general",
+          "label": "General admission",
+          "type": "quantity",
+          "min": 0,
+          "max": 10,
+          "unitPrice": 45,
+          "default": 0,
+          "help": "Standing, all night"
+        },
+        {
+          "kind": "field",
+          "key": "vip",
+          "label": "VIP table seat",
+          "type": "quantity",
+          "min": 0,
+          "max": 8,
+          "unitPrice": 120,
+          "default": 0,
+          "help": "Front rows and a drink on arrival"
+        },
+        {
+          "kind": "content",
+          "id": "coupon",
+          "type": "coupon"
+        }
+      ],
+      "checks": [
+        {
+          "id": "at-least-one",
+          "message": "Choose at least one ticket to continue.",
+          "fields": [
+            "general",
+            "vip"
+          ],
+          "assert": {
+            "any": [
+              {
+                "field": "general",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "field": "vip",
+                "op": "gt",
+                "value": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "your-details-and-pay",
+      "title": "Your details & pay",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email for your tickets",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "updates",
+          "label": "Tell me about future events",
+          "type": "checkbox"
+        },
+        {
+          "kind": "field",
+          "key": "dietary",
+          "label": "Dietary needs for the VIP table",
+          "type": "text",
+          "placeholder": "Vegetarian, no nuts",
+          "visibleWhen": {
+            "field": "vip",
+            "op": "gt",
+            "value": 0
+          }
+        },
+        {
+          "kind": "content",
+          "id": "order",
+          "type": "summary",
+          "summary": {
+            "title": "Your tickets",
+            "lines": "all",
+            "showDeposit": false,
+            "showBalance": false
+          }
+        },
+        {
+          "kind": "field",
+          "key": "pay",
+          "label": "Pay now",
+          "type": "payment",
+          "required": true,
+          "amount": {
+            "from": "total"
+          },
+          "receiptEmailField": "email"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "See you there, {name}.",
+      "body": "Your receipt and order are in your inbox."
+    }
+  ]
+}

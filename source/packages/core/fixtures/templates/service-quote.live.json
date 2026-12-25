@@ -1,0 +1,72 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_iyqfkubx6n",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@spotless.studio"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New get an instant quote submission"
+    },
+    {
+      "id": "alert-the-owner-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@spotless.studio"
+        ]
+      },
+      "when": {
+        "pricing": "total",
+        "op": "gt",
+        "value": 400
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "Quote sent, {name}.",
+      "body": "We’ve emailed you the price and the details. We’ll confirm your date within two hours.",
+      "includeAnswers": true,
+      "includeSummary": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "webhooks",
+      "provider": "webhook",
+      "connectionId": "con_webhooks",
+      "action": "send_webhook",
+      "mapping": [],
+      "options": {}
+    },
+    {
+      "id": "google-sheets",
+      "provider": "google-sheets",
+      "connectionId": "con_google-sheets",
+      "action": "append_row",
+      "mapping": [],
+      "options": {}
+    }
+  ]
+}

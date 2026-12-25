@@ -1,0 +1,16 @@
+{
+  "name": "@seaforms/brand",
+  "version": "0.0.0",
+  "license": "GPL-2.0-or-later",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./logos": "./src/logos.ts",
+    "./wordmark": "./src/wordmark.ts",
+    "./funnel": "./src/funnel.ts"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

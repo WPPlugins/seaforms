@@ -1,0 +1,756 @@
+@import "./tailwind.css";
+
+/*
+ * The Seaforms builder. One stylesheet, every host: each skin sets the tokens so the builder wears
+ * that builder's own look. Webflow: the Designer's dark panels, 0.7188rem Inter, one blue. Framer: its
+ * plugin styles, light or dark with Framer's theme. WordPress: its admin components, light.
+ * Tailwind (`sf:` utilities, the shadcn tokens) comes from tailwind.css; every host builds it with @tailwindcss/vite.
+ */
+.sfb {
+  --sfb-bg: #1e1e1e; --sfb-panel: #252525; --sfb-surface: #2b2b2b; --sfb-raised: #363636; --sfb-input: #1a1a1a;
+  --sfb-line: #363636; --sfb-line-strong: #4a4a4a;
+  --sfb-text: #e6e6e6; --sfb-muted: #a3a3a3; --sfb-faint: #757575;
+  --sfb-accent: #146ef5; --sfb-accent-text: #fff; --sfb-accent-soft: rgba(20, 110, 245, 0.18);
+  --sfb-ok: #3fcf8e; --sfb-warn: #f2a93b; --sfb-danger: #ff6b6b; --sfb-danger-soft: rgba(255, 107, 107, 0.12);
+  --sfb-canvas: #3a3a3a;
+  --sfb-radius: 0.25rem; --sfb-radius-lg: 0.375rem;
+  --sfb-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sfb-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sfb-size: .75rem;
+  --sfb-control: 1.5rem;
+  color-scheme: dark;
+}
+/* Framer: its own tokens when it gives them (it sets them on the plugin's body, light or dark), else the same values. */
+.sfb[data-skin="framer"] {
+  --sfb-bg: var(--framer-color-bg, #fff); --sfb-panel: var(--framer-color-bg, #fff); --sfb-surface: var(--framer-color-bg-secondary, #f5f5f5);
+  --sfb-raised: var(--framer-color-bg-tertiary, #ededed); --sfb-input: var(--framer-color-bg-tertiary, #f3f3f3);
+  --sfb-line: var(--framer-color-divider, #ebebeb); --sfb-line-strong: var(--framer-color-divider, #dddddd);
+  /* Framer's divider is the grey our cards are, so a switch that's off needs a track of its own to be seen. */
+  --sfb-toggle-off: color-mix(in srgb, var(--sfb-text) 45%, var(--sfb-raised));
+  --sfb-text: var(--framer-color-text, #111); --sfb-muted: var(--framer-color-text-secondary, #666); --sfb-faint: var(--framer-color-text-tertiary, #999);
+  --sfb-accent: var(--framer-color-tint, #0099ff); --sfb-accent-soft: color-mix(in srgb, var(--sfb-accent) 12%, transparent);
+  --sfb-canvas: var(--framer-color-bg-secondary, #f0f0f0);
+  --sfb-radius: 0.5rem; --sfb-radius-lg: 0.625rem; --sfb-size: .75rem; --sfb-control: 1.875rem;
+  color-scheme: light;
+}
+.sfb[data-skin="framer"][data-theme="dark"] {
+  --sfb-bg: var(--framer-color-bg, #111); --sfb-panel: var(--framer-color-bg, #181818); --sfb-surface: var(--framer-color-bg-secondary, #222);
+  --sfb-raised: var(--framer-color-bg-tertiary, #2b2b2b); --sfb-input: var(--framer-color-bg-tertiary, #2b2b2b);
+  --sfb-line: var(--framer-color-divider, #2b2b2b); --sfb-line-strong: var(--framer-color-divider, #3a3a3a);
+  --sfb-toggle-off: color-mix(in srgb, var(--sfb-text) 45%, var(--sfb-raised));
+  --sfb-text: var(--framer-color-text, #f5f5f5); --sfb-muted: var(--framer-color-text-secondary, #a3a3a3); --sfb-faint: var(--framer-color-text-tertiary, #737373);
+  --sfb-canvas: var(--framer-color-bg-secondary, #0b0b0b); --sfb-accent-soft: color-mix(in srgb, var(--sfb-accent) 22%, transparent);
+  color-scheme: dark;
+}
+/*
+ * WordPress: @wordpress/components' look (base-styles 15): white panels, #1e1e1e text, 0.8125rem system
+ * type, 0.125rem corners, light grey lines, and the admin's own theme colour (each colour scheme sets it;
+ * the plugin passes it in as --sfb-wp-accent).
+ */
+.sfb[data-skin="wordpress"] {
+  --sfb-bg: #fff; --sfb-panel: #fff; --sfb-surface: #f0f0f0; --sfb-raised: #e0e0e0; --sfb-input: #fff;
+  --sfb-line: #e0e0e0; --sfb-line-strong: #949494;
+  --sfb-text: #1e1e1e; --sfb-muted: #757575; --sfb-faint: #949494;
+  --sfb-accent: var(--sfb-wp-accent, #3858e9); --sfb-accent-text: #fff; --sfb-accent-soft: color-mix(in srgb, var(--sfb-accent) 8%, transparent);
+  --sfb-ok: #4ab866; --sfb-warn: #f0b849; --sfb-danger: #cc1818; --sfb-danger-soft: rgba(204, 24, 24, 0.08);
+  --sfb-canvas: #ddd;
+  --sfb-radius: 0.125rem; --sfb-radius-lg: 0.25rem;
+  --sfb-font: -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --sfb-mono: Menlo, Consolas, monaco, monospace;
+  --sfb-size: .875rem; --sfb-control: 2rem;
+  color-scheme: light;
+}
+/*
+ * The Seaforms app's own look (apps/app): Mona Sans, the app's neutrals and its sea blue, light by
+ * default and dark with the app's theme. The app sets its tokens on the page; these are the same values.
+ */
+.sfb[data-skin="seaforms"] {
+  --sfb-bg: var(--panel, #fafafa); --sfb-panel: var(--panel, #fafafa); --sfb-surface: var(--card, #fff); --sfb-raised: var(--raised, #f1f1f3); --sfb-input: var(--card, #fff);
+  --sfb-line: var(--line, #e7e7ea); --sfb-line-strong: var(--line-2, #d4d4d8);
+  --sfb-text: var(--fg, #09090b); --sfb-muted: var(--muted, #52525b); --sfb-faint: var(--subtle, #a1a1aa);
+  --sfb-accent: #0284c7; --sfb-accent-text: #fff; --sfb-accent-soft: color-mix(in srgb, #38bdf8 16%, transparent);
+  --sfb-ok: #16a34a; --sfb-warn: #d97706; --sfb-danger: #dc2626; --sfb-danger-soft: rgba(220, 38, 38, 0.08);
+  --sfb-canvas: var(--raised, #ececef);
+  --sfb-radius: 0.5rem; --sfb-radius-lg: 0.75rem;
+  --sfb-font: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sfb-mono: "JetBrains Mono Variable", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sfb-size: .875rem; --sfb-control: 2rem;
+  color-scheme: light;
+}
+.sfb[data-skin="seaforms"][data-theme="dark"] {
+  --sfb-bg: var(--panel, #0e0e10); --sfb-panel: var(--panel, #0e0e10); --sfb-surface: var(--card, #131315); --sfb-raised: var(--raised, #1c1c1f); --sfb-input: var(--card, #111113);
+  --sfb-line: var(--line, #1f1f23); --sfb-line-strong: var(--line-2, #27272a);
+  --sfb-text: var(--fg, #fafafa); --sfb-muted: var(--muted, #a1a1aa); --sfb-faint: var(--subtle, #71717a);
+  --sfb-accent: #38bdf8; --sfb-accent-text: #04263a; --sfb-accent-soft: color-mix(in srgb, #38bdf8 18%, transparent);
+  --sfb-ok: #4ade80; --sfb-warn: #fbbf24; --sfb-danger: #f87171; --sfb-danger-soft: rgba(248, 113, 113, 0.12);
+  --sfb-canvas: #09090b;
+  color-scheme: dark;
+}
+.sfb { position: relative; container: sfb / inline-size; font: var(--sfb-size)/1.45 var(--sfb-font); color: var(--sfb-text); background: var(--sfb-bg); height: 100%; display: flex; flex-direction: column; min-height: 0; -webkit-font-smoothing: antialiased; }
+.sfb *, .sfb *::before, .sfb *::after { box-sizing: border-box; }
+/* Element rules stay out of .sfb-ui (tailwind.css): unlayered, they'd beat its utilities. :where() keeps their weight as it was. */
+.sfb :is(button, input, select, textarea):not(:where(.sfb-ui, .sfb-ui *)) { font: inherit; }
+/* No weight of its own, so every control's class sets its colour (primary text, quiet, links). */
+:where(.sfb) :where(button, input, select, textarea):not(:where(.sfb-ui, .sfb-ui *)) { color: inherit; }
+.sfb button:not(:where(.sfb-ui, .sfb-ui *)) { cursor: pointer; }
+.sfb :focus-visible { outline: 0.125rem solid var(--sfb-accent); outline-offset: 1px; }
+.sfb :is(h1, h2, h3, p):not(:where(.sfb-ui, .sfb-ui *)) { margin: 0; }
+.sfb-contents { display: contents; }
+.sfb-muted { color: var(--sfb-muted); }
+.sfb-faint { color: var(--sfb-faint); }
+.sfb-mono { font-family: var(--sfb-mono); font-size: .75rem; }
+
+/* Header: the form, the tabs, where it stands, Update page */
+.sfb-head { flex: none; display: flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0 0.5rem; border-bottom: 1px solid var(--sfb-line); background: var(--sfb-bg); }
+.sfb-back { display: inline-flex; align-items: center; gap: 0.375rem; height: var(--sfb-control); padding: 0 0.375rem; border: 0; border-radius: var(--sfb-radius); background: none; color: var(--sfb-muted); max-width: 12.5rem; }
+.sfb-back:hover { background: var(--sfb-surface); color: var(--sfb-text); }
+.sfb-back span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sfb-text); font-weight: 600; }
+/* Update page always shows whole: the form's name gives way first, then the status. */
+.sfb-head > :is(button, .sfb-tabs) { flex: none; }
+.sfb-head > .sfb-back { flex: 0 1 auto; min-width: 0; }
+.sfb-back svg { flex: none; }
+.sfb-tabs { display: flex; gap: 0.125rem; }
+.sfb-tabs button { height: var(--sfb-control); padding: 0 0.5625rem; border: 0; border-radius: var(--sfb-radius); background: none; color: var(--sfb-muted); font-weight: 500; }
+.sfb-tabs button:hover { color: var(--sfb-text); }
+.sfb-tabs button[aria-selected="true"] { background: var(--sfb-raised); color: var(--sfb-text); }
+.sfb-status { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--sfb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sfb-status::before { content: ""; flex: none; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--sfb-ok); }
+.sfb-status[data-tone="pending"] { color: var(--sfb-text); }
+.sfb-status[data-tone="pending"]::before { background: var(--sfb-warn); }
+.sfb-status[data-tone="error"] { color: var(--sfb-danger); }
+.sfb-status[data-tone="error"]::before { background: var(--sfb-danger); }
+.sfb-status[data-tone="busy"]::before { background: var(--sfb-muted); }
+
+/* Buttons */
+.sfb-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; height: var(--sfb-control); padding: 0 0.625rem; border-radius: var(--sfb-radius); border: 1px solid var(--sfb-line-strong); background: var(--sfb-surface); color: var(--sfb-text); font-weight: 500; white-space: nowrap; }
+.sfb-button:hover:not(:disabled) { background: var(--sfb-raised); }
+.sfb-button:disabled { opacity: 0.45; cursor: default; }
+.sfb-button[aria-busy] { opacity: 0.7; cursor: progress; }
+.sfb-primary { background: var(--sfb-accent); border-color: var(--sfb-accent); color: var(--sfb-accent-text); font-weight: 600; }
+.sfb-primary:hover:not(:disabled) { background: var(--sfb-accent); filter: brightness(1.1); }
+.sfb-quiet { border-color: transparent; background: none; color: var(--sfb-muted); }
+.sfb-quiet:hover:not(:disabled) { color: var(--sfb-text); background: var(--sfb-surface); }
+.sfb-danger.sfb-button { border-color: transparent; background: none; color: var(--sfb-danger); }
+.sfb-danger.sfb-button:hover:not(:disabled) { background: var(--sfb-danger-soft); }
+.sfb-icon { width: var(--sfb-control); height: var(--sfb-control); display: inline-grid; place-items: center; border: 0; border-radius: var(--sfb-radius); background: none; color: var(--sfb-muted); flex: none; }
+.sfb-icon:hover:not(:disabled) { background: var(--sfb-raised); color: var(--sfb-text); }
+.sfb-icon:disabled { opacity: 0.35; cursor: default; }
+.sfb-icon.sfb-danger:hover:not(:disabled) { color: var(--sfb-danger); background: var(--sfb-danger-soft); }
+/* The tooltip (Tips in controls.tsx), as CitedSEO's: a dark label with an arrow at what it names. */
+.sfb-tip { position: fixed; z-index: 60; width: max-content; max-width: 16.25rem; padding: 0.375rem 0.75rem; border-radius: 0.375rem; background: #18181b; color: #fafafa; font-size: .75rem; line-height: 1.4; font-weight: 450; box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.18); pointer-events: none; translate: 0 -100%; animation: sfb-tip 120ms ease-out; }
+.sfb-tip::after { content: ""; position: absolute; left: var(--sfb-tip-arrow, 50%); bottom: -0.25rem; width: 0.5625rem; height: 0.5625rem; border-radius: 0.125rem; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.sfb-tip[data-below] { translate: none; }
+.sfb-tip[data-below]::after { bottom: auto; top: -0.25rem; }
+.sfb[data-theme="dark"] .sfb-tip { background: #27272a; box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+@keyframes sfb-tip { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
+.sfb-with-tip { display: inline-flex; align-items: center; gap: 0.375rem; }
+.sfb-info { display: inline-grid; place-items: center; color: var(--sfb-faint); border-radius: 50%; cursor: help; }
+.sfb-info:hover, .sfb-info:focus-visible { color: var(--sfb-text); }
+.sfb-link { border: 0; background: none; padding: 0.125rem 0; color: var(--sfb-accent); font-weight: 500; text-align: start; }
+.sfb-link:hover { text-decoration: underline; }
+
+/* Inputs */
+.sfb-input { width: 100%; min-width: 0; height: var(--sfb-control); padding: 0 0.4375rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius); background: var(--sfb-input); color: var(--sfb-text); }
+.sfb-input:hover { border-color: var(--sfb-line-strong); }
+.sfb-input:focus { outline: none; border-color: var(--sfb-accent); }
+.sfb-input[aria-invalid="true"] { border-color: var(--sfb-danger); }
+.sfb-input::placeholder { color: var(--sfb-faint); }
+textarea.sfb-input { height: auto; padding: 0.3125rem 0.4375rem; resize: vertical; line-height: 1.45; }
+/* A list of values (ListInput): chips inside a box that looks like the skin's own text box, the text after them. */
+.sfb-values { display: grid; gap: 0.25rem; min-width: 0; }
+.sfb-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; height: auto; min-height: var(--sfb-control); padding: 0.125rem 0.25rem; cursor: text; }
+.sfb-tags:focus-within { border-color: var(--sfb-accent); }
+.sfb-tags[data-invalid] { border-color: var(--sfb-danger); }
+.sfb-tags .sfb-tag, .sfb-tags input { height: calc(var(--sfb-control) - 2px - 0.25rem); }
+.sfb-tags .sfb-tag { cursor: default; }
+.sfb-tags input { flex: 1; min-width: 5rem; padding: 0 0.1875rem; border: 0; outline: none; background: none; color: var(--sfb-text); caret-color: var(--sfb-accent); }
+.sfb-tags input::placeholder { color: var(--sfb-faint); }
+/* The box shows focus (its border), so the text inside doesn't draw a second ring. */
+.sfb-tags input:focus-visible { outline: none; }
+.sfb-values-error { margin: 0; color: var(--sfb-danger); font-size: .75rem; line-height: 1.4; }
+/* Our own chevron, inset like the rest of the field's padding, instead of the browser's at the edge. */
+.sfb-select-wrap { position: relative; display: flex; flex: 1 1 auto; width: 100%; min-width: 0; }
+.sfb-select { appearance: none; -webkit-appearance: none; padding-right: 1.875rem; cursor: pointer; text-overflow: ellipsis; }
+.sfb-select-chevron { position: absolute; right: 0.5625rem; top: 50%; width: 0.875rem; height: 0.875rem; translate: 0 -50%; color: var(--sfb-muted); pointer-events: none; }
+.sfb-number { font-variant-numeric: tabular-nums; }
+.sfb-toggle { position: relative; flex: none; width: 1.75rem; height: 1rem; border: 0; border-radius: 0.5rem; padding: 0; background: var(--sfb-toggle-off, var(--sfb-line-strong)); }
+.sfb-toggle::after { content: ""; position: absolute; top: 0.125rem; left: 0.125rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: #fff; transition: transform 0.15s ease; }
+.sfb-toggle[aria-checked="true"] { background: var(--sfb-accent); }
+.sfb-toggle[aria-checked="true"]::after { transform: translateX(0.75rem); }
+.sfb-toggle:disabled { opacity: 0.45; cursor: default; }
+.sfb-seg { display: flex; padding: 0.125rem; gap: 0.125rem; border-radius: var(--sfb-radius); background: var(--sfb-input); border: 1px solid var(--sfb-line); }
+.sfb-seg button { flex: 1; min-width: 0; height: calc(var(--sfb-control) - 0.375rem); padding: 0 0.375rem; border: 0; border-radius: calc(var(--sfb-radius) - 1px); background: none; color: var(--sfb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfb-seg button[aria-checked="true"] { background: var(--sfb-raised); color: var(--sfb-text); }
+/* Framer has one colour for boxes and what's raised on them, so the one picked is the panel's own (light) or a lighter one (dark), as its own controls are. */
+.sfb[data-skin="framer"] .sfb-seg button[aria-checked="true"] { background: var(--sfb-panel); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.sfb[data-skin="framer"][data-theme="dark"] .sfb-seg button[aria-checked="true"] { background: color-mix(in srgb, var(--sfb-text) 16%, var(--sfb-input)); }
+/* A choice under its label has the row to itself: each option shares it, but never shrinks below its own words. */
+.sfb-row-stack .sfb-seg button { min-width: max-content; overflow: visible; }
+
+/* Property rows: label on the left, control on the right */
+.sfb-row { display: grid; grid-template-columns: 5.375rem minmax(0, 1fr); gap: 0.5rem; align-items: start; padding: 0.1875rem 0.75rem; }
+.sfb-row-stack { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+/* A label wraps to a second line rather than being cut short. */
+.sfb-row-label { color: var(--sfb-muted); padding-top: calc((var(--sfb-control) - 1lh) / 2); line-height: 1.3; overflow-wrap: break-word; min-width: 0; }
+.sfb-row-stack .sfb-row-label { padding-top: 0; }
+.sfb-row-control { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.sfb-row-control > .sfb-toggle, .sfb-row-control .sfb-contents > .sfb-toggle { margin-top: calc((var(--sfb-control) - 1rem) / 2); }
+/* "+ Add a price" stands where its box will be, as tall, so the row doesn't move when it opens. */
+.sfb-row-control > .sfb-link, .sfb-row-control .sfb-contents > .sfb-link { min-height: var(--sfb-control); }
+.sfb-hint { color: var(--sfb-faint); font-size: .75rem; }
+.sfb-section { border-bottom: 1px solid var(--sfb-line); }
+.sfb-section-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0.5rem 0 0.25rem; }
+.sfb-section-toggle { display: flex; align-items: center; gap: 0.25rem; height: 2rem; padding: 0 0.25rem; border: 0; background: none; font-weight: 600; color: var(--sfb-text); }
+.sfb-caret { width: 0.75rem; height: 0.75rem; display: inline-grid; place-items: center; color: var(--sfb-faint); }
+.sfb-caret::before { content: ""; width: 0.3125rem; height: 0.3125rem; border-right: 0.0938rem solid currentColor; border-bottom: 0.0938rem solid currentColor; transform: rotate(-45deg); transition: transform 0.15s ease; }
+.sfb-section[data-open] .sfb-caret::before { transform: translateY(-1px) rotate(45deg); }
+.sfb-section-body { padding: 0 0 0.625rem; display: flex; flex-direction: column; gap: 0.125rem; }
+
+/* Menus */
+.sfb-menu-wrap { position: relative; }
+.sfb-menu-button { border: 0; background: none; padding: 0; }
+.sfb-menu { position: fixed; z-index: 40; min-width: 12.5rem; max-height: min(26.25rem, calc(100vh - 1rem)); overflow: auto; padding: 0.25rem; border: 1px solid var(--sfb-line-strong); border-radius: var(--sfb-radius-lg); background: var(--sfb-surface); box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.35); }
+/* Add: every kind at once where there's room, as a menu cut between two rows doesn't look like it scrolls. */
+.sfb-menu:has(> .sfb-menu-cols) { max-height: calc(100vh - 1rem); }
+.sfb-menu-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.3125rem 0.375rem; border: 0; border-radius: var(--sfb-radius); background: none; text-align: start; color: var(--sfb-text); }
+.sfb-menu-item:hover, .sfb-menu-item:focus-visible { background: var(--sfb-accent); color: var(--sfb-accent-text); outline: none; }
+.sfb-menu-item:hover .sfb-glyph { color: inherit; }
+.sfb-menu-text { flex: 1; min-width: 0; }
+.sfb-menu-hint { color: var(--sfb-faint); }
+.sfb-menu-item:hover .sfb-menu-hint { color: inherit; opacity: 0.8; }
+.sfb-menu-group { padding: 0.375rem 0.375rem 0.125rem; color: var(--sfb-faint); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.sfb-menu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.25rem; min-width: 20rem; }
+.sfb-glyph { flex: none; width: 1.125rem; height: 1.125rem; display: inline-grid; place-items: center; color: var(--sfb-faint); }
+.sfb-glyph svg { width: 0.9375rem; height: 0.9375rem; }
+
+/* Editor layout: outline | preview | inspector */
+.sfb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 14.75rem minmax(0, 1fr) 17.25rem; }
+.sfb-body[data-tab]:not([data-tab="build"]) { grid-template-columns: minmax(0, 1fr); }
+.sfb-outline, .sfb-inspector { min-height: 0; overflow: auto; background: var(--sfb-panel); }
+.sfb-outline { border-right: 1px solid var(--sfb-line); padding: 0.375rem 0.375rem 1rem; }
+.sfb-inspector { border-left: 1px solid var(--sfb-line); }
+.sfb-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.375rem 0.375rem 0.375rem; color: var(--sfb-muted); font-size: .75rem; font-weight: 600; }
+.sfb-pane-head > span + span { color: var(--sfb-faint); font-weight: 400; }
+.sfb-step { margin-bottom: 0.25rem; }
+.sfb-step-row, .sfb-item { position: relative; display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 1.75rem; padding: 0.125rem 0.25rem 0.125rem 0.375rem; border: 0; border-radius: var(--sfb-radius); background: none; color: var(--sfb-text); text-align: start; cursor: pointer; }
+.sfb-step-row { font-weight: 600; }
+.sfb-item { padding-left: 0.875rem; }
+.sfb-item[data-depth="2"] { padding-left: 1.625rem; }
+.sfb-step-row:hover, .sfb-item:hover { background: var(--sfb-surface); }
+.sfb-step-row[aria-current="true"], .sfb-item[aria-current="true"] { background: var(--sfb-accent-soft); }
+.sfb-item[aria-current="true"] .sfb-glyph, .sfb-step-row[aria-current="true"] .sfb-num { color: var(--sfb-accent); }
+.sfb-step-row:focus-visible, .sfb-item:focus-visible { outline: 0.125rem solid var(--sfb-accent); outline-offset: -0.125rem; }
+.sfb-num { flex: none; width: 1.125rem; height: 1.125rem; display: inline-grid; place-items: center; border-radius: 0.3125rem; background: var(--sfb-raised); color: var(--sfb-muted); font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sfb-item-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfb-item-meta { flex: none; color: var(--sfb-faint); font-size: .75rem; }
+.sfb-item-meta[data-tone="error"] { color: var(--sfb-danger); }
+.sfb-item-meta[data-tone="logic"] { padding: 0 0.3125rem; border-radius: 0.25rem; background: var(--sfb-accent-soft); color: var(--sfb-accent); font-weight: 600; line-height: 1rem; }
+.sfb-moves { display: none; gap: 1px; }
+.sfb-item:is(:hover, :focus-within, [aria-current="true"]) .sfb-moves, .sfb-step-row:is(:hover, :focus-within, [aria-current="true"]) .sfb-moves { display: flex; }
+.sfb-moves .sfb-icon { width: 1.25rem; height: 1.25rem; }
+.sfb-moves { margin-left: auto; }
+.sfb-add { display: flex; align-items: center; gap: 0.375rem; min-height: 1.625rem; text-align: start; margin-left: 0.625rem; padding: 0 0.375rem; border: 0; border-radius: var(--sfb-radius); background: none; color: var(--sfb-faint); }
+.sfb-add:hover { background: var(--sfb-surface); color: var(--sfb-text); }
+.sfb-newstep { width: 100%; height: 1.75rem; margin-top: 0.375rem; border: 1px dashed var(--sfb-line-strong); border-radius: var(--sfb-radius); background: none; color: var(--sfb-muted); }
+.sfb-newstep:hover { color: var(--sfb-text); border-color: var(--sfb-muted); }
+.sfb-endings-hint { padding: 0.125rem 0.875rem 0.25rem; }
+.sfb-new-picture { display: grid; gap: 0.5rem; justify-items: start; margin: 0.25rem 0.375rem 0.5rem 0.875rem; padding: 0.5rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-surface); }
+.sfb-endings { margin-top: 0.625rem; padding-top: 0.375rem; border-top: 1px solid var(--sfb-line); }
+
+/* Preview */
+.sfb-stage { min-height: 0; overflow: auto; background: var(--sfb-canvas); display: flex; flex-direction: column; }
+.sfb-stage-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem; background: var(--sfb-canvas); }
+.sfb-stepper { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }
+.sfb-stepper button { height: 1.375rem; max-width: 10rem; padding: 0 0.5625rem; border: 1px solid var(--sfb-line-strong); border-radius: 0.6875rem; background: var(--sfb-panel); color: var(--sfb-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfb-stepper button[aria-pressed="true"] { color: var(--sfb-text); border-color: var(--sfb-text); }
+.sfb-stage-head .sfb-seg button { flex: none; overflow: visible; }
+.sfb-frame { margin: 0.25rem auto 1.5rem; width: calc(100% - 2rem); max-width: 42.5rem; border-radius: 0.1875rem; transition: max-width 0.2s ease; }
+.sfb-frame[data-device="phone"] { max-width: 23.75rem; }
+.sfb-outlined-note { padding: 0 1rem 1rem; color: var(--sfb-faint); text-align: center; }
+.sfb-preview-error { margin: 1.5rem auto; max-width: 26.25rem; padding: 0.875rem; border-radius: var(--sfb-radius-lg); background: var(--sfb-panel); color: var(--sfb-muted); text-align: center; }
+
+/* Inspector */
+.sfb-insp-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 0.75rem 0.375rem; }
+.sfb-insp-title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfb-problems { margin: 0.25rem 0.75rem 0.5rem; padding: 0.5rem 0.625rem; border-radius: var(--sfb-radius); background: var(--sfb-danger-soft); color: var(--sfb-text); display: grid; gap: 0.25rem; }
+.sfb-problems[data-tone="warning"] { background: rgba(242, 169, 59, 0.12); }
+.sfb-problems li { margin-left: 0.875rem; }
+.sfb-problems ul { margin: 0; padding: 0; }
+.sfb-options { display: grid; gap: 0.25rem; }
+/* "+ Add answer", "+ “Something else”" and the prices link: each kept whole, wrapping to a new line as a whole when the panel is narrow. */
+.sfb-answer-links { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
+.sfb-answer-links .sfb-link { white-space: nowrap; }
+.sfb-option { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0.125rem; align-items: center; }
+.sfb-option-priced { grid-template-columns: auto minmax(0, 1fr) 4rem auto auto; }
+/* What an answer has besides its words, under it (its More button): a dot says there's something in there. */
+.sfb-option-more { grid-column: 1 / -1; display: grid; gap: 0.125rem; margin: 0.125rem 0 0.375rem; padding: 0.375rem 0; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius); }
+.sfb-option-more .sfb-row { padding-inline: 0.5rem; }
+.sfb .sfb-option .sfb-option-open { position: relative; opacity: 1; }
+.sfb-option-open[aria-expanded="true"] .sfb-caret::before { transform: translateY(-1px) rotate(45deg); }
+.sfb-option-open[data-set]::after { content: ""; position: absolute; top: 0.1875rem; right: 0.1875rem; width: 0.25rem; height: 0.25rem; border-radius: 50%; background: var(--sfb-accent); }
+.sfb-inline { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+.sfb-inline > .sfb-input { flex: 1; }
+.sfb-days { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.sfb-section-hint { padding: 0 0.75rem 0.25rem; }
+/* A colour as it is (a name or a variable too), with the browser's own picker under it. */
+.sfb-colour { position: relative; flex: none; width: var(--sfb-control); height: var(--sfb-control); border: 1px solid var(--sfb-line-strong); border-radius: var(--sfb-radius); overflow: hidden; }
+.sfb-colour:focus-within { border-color: var(--sfb-accent); }
+.sfb-colour input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+/* A picture on an answer or in a block (PicturePicker.tsx). */
+.sfb-picture { display: grid; gap: 0.375rem; justify-items: start; min-width: 0; }
+.sfb-picture-thumb { display: block; width: auto; max-width: 100%; height: auto; max-height: 6rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius); background: var(--sfb-raised); }
+.sfb-picture-address { display: grid; gap: 0.375rem; width: 100%; }
+.sfb-picture-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; }
+.sfb-picture-said:empty { display: none; }
+.sfb-cond { display: grid; gap: 0.375rem; padding: 0.5rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-surface); }
+.sfb-cond-row { display: grid; gap: 0.25rem; padding-bottom: 0.375rem; border-bottom: 1px dashed var(--sfb-line); }
+.sfb-cond-row:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.sfb-cond-line { display: flex; gap: 0.25rem; align-items: center; }
+.sfb-cond-line > :first-child { flex: 1; min-width: 0; }
+.sfb-cond-join { display: flex; align-items: center; gap: 0.375rem; color: var(--sfb-muted); }
+.sfb-cond-join .sfb-seg { width: 7.5rem; }
+/* Each as wide as its words, so "Days from today" is never cut short beside "A date". */
+.sfb-cond .sfb-seg button { flex: 1 1 auto; }
+/* "14 · days after today": the number only needs room for its digits. */
+.sfb-cond-days > :first-child { flex: none; width: 4rem; }
+.sfb-cond-days > :last-child { flex: 1; min-width: 0; }
+/* Rows of their own inside a rule, joined the other way to the rest. */
+.sfb-cond-group { display: grid; gap: 0.375rem; padding: 0.375rem 0 0.375rem 0.5rem; border-left: 2px solid var(--sfb-line-strong); }
+.sfb-cond-group > .sfb-cond-line > .sfb-said { min-width: 0; }
+.sfb-cond-add { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
+.sfb-cond-add .sfb-link { white-space: nowrap; }
+/* A step's checks (Inspector.tsx). */
+.sfb-check { display: grid; gap: 0.5rem; padding: 0.25rem 0 0.75rem; }
+.sfb-check + .sfb-check { border-top: 1px solid var(--sfb-line); padding-top: 0.625rem; }
+.sfb-check > :not(.sfb-row, .sfb-problems) { margin-inline: 0.75rem; }
+.sfb-check > .sfb-problems { margin-block: 0; }
+.sfb-check-part { display: grid; gap: 0.375rem; }
+.sfb-checks { display: grid; gap: 0.125rem; max-height: 8.75rem; overflow: auto; padding: 0.25rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius); background: var(--sfb-input); }
+.sfb-checks label { display: flex; gap: 0.375rem; align-items: center; padding: 0.125rem 0.25rem; border-radius: 0.1875rem; }
+.sfb-checks label:hover { background: var(--sfb-surface); }
+.sfb-said { color: var(--sfb-muted); }
+.sfb-said b { color: var(--sfb-text); font-weight: 500; }
+.sfb-danger-zone { display: flex; gap: 0.25rem; padding: 0.625rem 0.5rem; }
+.sfb-lock { color: var(--sfb-faint); }
+
+/* Single-column views: logic, settings, submissions */
+.sfb-page { min-height: 0; overflow: auto; padding: 1rem 1.25rem 2rem; display: grid; align-content: start; gap: 0.875rem; }
+.sfb-page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.sfb-page-head h2 { font-size: .875rem; font-weight: 600; }
+.sfb-card { border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-panel); padding: 0.625rem 0; }
+.sfb-card-pad { padding: 0.625rem 0.75rem; display: grid; gap: 0.5rem; }
+.sfb-chip { display: inline-flex; align-items: center; height: 1.125rem; padding: 0 0.375rem; border-radius: 0.5625rem; background: var(--sfb-raised); color: var(--sfb-text); font-size: .75rem; white-space: nowrap; }
+.sfb-path { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; color: var(--sfb-muted); }
+.sfb-table-wrap { overflow: auto; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); }
+.sfb table { width: 100%; border-collapse: collapse; min-width: 30rem; }
+.sfb th, .sfb td { text-align: start; padding: 0.4375rem 0.625rem; border-bottom: 1px solid var(--sfb-line); vertical-align: top; }
+.sfb th { color: var(--sfb-faint); font-weight: 500; background: var(--sfb-bg); position: sticky; top: 0; }
+.sfb td { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfb-badge { display: inline-block; padding: 0 0.3125rem; border-radius: 0.1875rem; background: var(--sfb-raised); color: var(--sfb-muted); font: 500 .75rem var(--sfb-mono); }
+
+/* Screens before the editor: the welcome and sign-in, this site's forms */
+.sfb ::selection { background: color-mix(in srgb, var(--sfb-accent) 30%, transparent); }
+.sfb { scrollbar-color: var(--sfb-line-strong) transparent; }
+.sfb-input { caret-color: var(--sfb-accent); }
+.sfb-wordmark { display: block; flex: none; color: var(--sfb-text); }
+.sfb-screen { flex: 1; min-height: 0; overflow: auto; padding: 1.125rem 1rem 1.75rem; display: grid; align-content: start; gap: 0.875rem; max-width: 42.5rem; width: 100%; margin: 0 auto; }
+.sfb-screen h1 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+.sfb-lead { color: var(--sfb-muted); max-width: 52ch; }
+.sfb-error { color: var(--sfb-danger); }
+.sfb-note { padding: 0.5rem 0.625rem; border-radius: var(--sfb-radius); background: var(--sfb-surface); color: var(--sfb-muted); }
+/* A question before going on (a WordPress site at a new address): a card of its own, centred. */
+.sfb-ask { display: grid; gap: 0.5rem; width: 100%; max-width: 28rem; margin: 2.5rem auto 0; padding: 1.25rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-surface); }
+.sfb-ask h2 { margin: 0; font-size: .875rem; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
+.sfb-ask p { margin: 0; text-wrap: pretty; }
+.sfb-ask .sfb-actions { margin-top: 0.5rem; }
+.sfb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.875rem; }
+
+/* The welcome: what Seaforms does on the left, a form already in this site's look on the right */
+/* A page, not a panel: Tailwind's text-sm however small the host's own panel text is. */
+.sfb-welcome { font-size: .875rem; max-width: 61.25rem; align-content: safe center; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); column-gap: 3.5rem; align-items: center; padding: 2rem 2.5rem; }
+.sfb-welcome-copy { display: grid; justify-items: start; gap: 1rem; }
+.sfb-welcome-copy .sfb-wordmark { margin-bottom: 0.625rem; }
+.sfb-welcome h1 { font-size: 1.875rem; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+.sfb-welcome .sfb-lead { font-size: 1rem; line-height: 1.55; text-wrap: pretty; }
+.sfb-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4375rem; }
+.sfb-points li { display: flex; align-items: flex-start; gap: 0.5rem; }
+.sfb-points svg { flex: none; width: 0.875rem; height: 0.875rem; margin-top: 0.125rem; color: var(--sfb-accent); }
+/* Holds the button or, once started, the code: the same height either way, so nothing moves. */
+.sfb-welcome-act { display: grid; align-content: start; justify-items: start; gap: 0.625rem; width: 100%; min-height: 13.5rem; margin-top: 0.5rem; }
+.sfb-welcome-go { display: grid; justify-items: start; gap: 0.5rem; }
+.sfb-disclose { margin: 0; max-width: 23rem; color: var(--sfb-muted); font-size: .75rem; line-height: 1.5; text-wrap: pretty; }
+.sfb-disclose .sfb-link { padding: 0; }
+.sfb-welcome-go .sfb-button { height: 2.5rem; padding: 0 1.125rem; font-size: .875rem; }
+.sfb-code-card { display: grid; justify-items: start; gap: 0.75rem; width: 100%; padding: 1rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-surface); animation: sfb-fade 0.3s ease-out; }
+.sfb-code-card > p:first-child { color: var(--sfb-muted); text-wrap: pretty; }
+.sfb-code { display: flex; align-items: center; gap: 0.25rem; font: 600 1.25rem/1 var(--sfb-mono); color: var(--sfb-text); }
+.sfb-code-char { display: grid; place-items: center; width: 1.625rem; height: 2rem; border: 1px solid var(--sfb-line-strong); border-radius: var(--sfb-radius); background: var(--sfb-bg); }
+.sfb-code-gap { width: 0.75rem; text-align: center; color: var(--sfb-faint); }
+.sfb-waiting { display: flex; align-items: center; gap: 0.5rem; }
+.sfb-pulse { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--sfb-accent); animation: sfb-breathe 1.2s ease-in-out infinite alternate; }
+.sfb-sample { margin: 0; display: grid; gap: 0.75rem; min-width: 0; animation: sfb-fade 0.6s ease-out; }
+.sfb-sample-frame { position: relative; overflow: hidden; max-height: 26rem; border: 1px solid var(--sfb-line); border-radius: calc(var(--sfb-radius-lg) + 0.125rem); box-shadow: 0 1px 0.125rem rgba(0, 0, 0, 0.06), 0 0.75rem 2rem -0.5rem rgba(0, 0, 0, 0.18); }
+.sfb-sample-frame .sfb-frame { margin: 0; width: 100%; max-width: none; border-radius: 0; }
+.sfb-sample-note { color: var(--sfb-muted); line-height: 1.7; }
+.sfb-sample-note b { color: var(--sfb-text); font-weight: 600; }
+.sfb-sample-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: var(--sfb-muted); }
+.sfb-sample-head b { color: var(--sfb-text); font-weight: 600; }
+.sfb-sample-tag { display: inline-flex; align-items: center; height: 1.25rem; padding: 0 0.5rem; border-radius: calc(infinity * 1px); background: var(--sfb-accent-soft); color: var(--sfb-accent); font-size: .75rem; font-weight: 600; }
+@container sfb (max-width: 47.5rem) {
+  .sfb-welcome { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 1.25rem; }
+  .sfb-sample { display: none; }
+}
+
+/* This site's forms */
+.sfb-home { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sfb-home-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; height: 2.75rem; padding: 0 max(1rem, calc((100% - 42.5rem) / 2 + 1rem)); border-bottom: 1px solid var(--sfb-line); }
+.sfb-account { display: flex; align-items: center; gap: 0.5rem; min-width: 0; color: var(--sfb-muted); }
+.sfb-avatar { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--sfb-raised); color: var(--sfb-text); font-weight: 600; font-size: .75rem; }
+.sfb-account .sfb-link { color: var(--sfb-muted); }
+.sfb-account .sfb-link:hover { color: var(--sfb-text); }
+.sfb-account-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfb-signed-in { display: grid; gap: 0.125rem; margin: 0; padding: 0.625rem 0.75rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-accent-soft); }
+.sfb-signed-in > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfb-signed-in b { font-weight: 600; }
+.sfb-home-body { gap: 1.125rem; padding-top: 1.5rem; }
+.sfb-home-body .sfb-page-head { align-items: flex-end; }
+.sfb-home-body .sfb-page-head p { margin-top: 0.125rem; }
+/* Remove Seaforms from this site: a quiet line at the foot of the list, then the question in place. */
+.sfb-site-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; margin: 0.5rem 0 0; padding-top: 0.875rem; border-top: 1px solid var(--sfb-line); }
+.sfb-ask.sfb-remove { max-width: none; margin: 0.5rem 0 0; }
+.sfb-forms { display: grid; gap: 0.5rem; }
+.sfb-forms h2, .sfb-first h2 { font-size: .75rem; font-weight: 600; }
+.sfb-forms h2 { color: var(--sfb-muted); }
+.sfb-list { display: grid; gap: 0.375rem; }
+.sfb-form-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.625rem 0.75rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-panel); color: var(--sfb-text); text-align: start; transition: background 0.15s ease, border-color 0.15s ease; }
+.sfb-form-row:hover:not(:disabled) { border-color: var(--sfb-line-strong); background: var(--sfb-surface); }
+.sfb-form-glyph { flex: none; display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: var(--sfb-radius); background: var(--sfb-surface); color: var(--sfb-muted); }
+.sfb-form-row[data-tone="here"] .sfb-form-glyph { background: var(--sfb-accent-soft); color: var(--sfb-accent); }
+.sfb-form-text { flex: 1; min-width: 0; display: grid; gap: 0.125rem; }
+.sfb-form-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfb-form-meta { display: flex; align-items: center; gap: 0.375rem; color: var(--sfb-muted); white-space: nowrap; overflow: hidden; }
+.sfb-dot { flex: none; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--sfb-faint); }
+.sfb-form-row[data-tone="here"] .sfb-dot { background: var(--sfb-accent); }
+.sfb-form-row[data-tone="ok"] .sfb-dot { background: var(--sfb-ok); }
+.sfb-form-go { flex: none; display: grid; color: var(--sfb-faint); transition: color 0.15s ease; }
+.sfb-form-row:hover .sfb-form-go { color: var(--sfb-text); }
+.sfb-skeleton { pointer-events: none; animation: sfb-breathe 1.1s ease-in-out infinite alternate; }
+.sfb-skeleton b, .sfb-skeleton .sfb-form-text span { display: block; height: 0.75rem; border-radius: 0.1875rem; background: var(--sfb-raised); }
+.sfb-skeleton b { width: 38%; }
+.sfb-skeleton .sfb-form-text span { width: 22%; margin-top: 0.25rem; }
+.sfb-problem { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.625rem 0.75rem; padding: 1rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-panel); }
+.sfb-problem h2 { font-size: .75rem; font-weight: 600; margin-bottom: 0.125rem; }
+.sfb-problem-icon { color: var(--sfb-danger); padding-top: 1px; }
+.sfb-problem .sfb-actions { grid-column: 2; }
+.sfb-first { display: grid; justify-items: start; gap: 0.625rem; padding: 1.375rem; border: 1px dashed var(--sfb-line-strong); border-radius: var(--sfb-radius-lg); }
+.sfb-first h2 { font-size: .875rem; letter-spacing: -0.01em; }
+.sfb-first .sfb-grid { width: 100%; margin-top: 0.25rem; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.sfb-name { padding: 0 !important; max-width: 22rem; }
+.sfb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.375rem; }
+.sfb-tile { display: grid; align-content: start; gap: 0.1875rem; padding: 0.625rem 0.75rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-panel); text-align: start; color: var(--sfb-text); transition: border-color 0.15s ease, background 0.15s ease; }
+.sfb-tile:hover:not(:disabled) { border-color: var(--sfb-accent); }
+.sfb-tile b { display: flex; align-items: center; gap: 0.25rem; font-weight: 600; }
+.sfb-tile span { color: var(--sfb-muted); font-size: .75rem; }
+.sfb-tile-blank { border-style: dashed; background: none; }
+.sfb-tile-blank svg { width: 0.8125rem; height: 0.8125rem; color: var(--sfb-accent); }
+/* New form: the workspace's own templates above the rest, each group under a quiet heading. */
+.sfb-subhead { font-size: .75rem; font-weight: 600; color: var(--sfb-muted); }
+.sfb-first .sfb-subhead { margin-top: 0.25rem; }
+.sfb-saved { display: grid; gap: 0.5rem; }
+.sfb-saved .sfb-subhead:last-child { margin-top: 0.5rem; }
+.sfb-setting-control .sfb-actions .sfb-input { flex: 1; min-width: 8rem; }
+@keyframes sfb-breathe { from { opacity: 0.45; } to { opacity: 1; } }
+@container sfb (max-width: 32.5rem) { .sfb-account-email { max-width: 8rem; } }
+/* Help · Privacy · Terms at the foot of the welcome and the forms: quiet, and outside what scrolls, so nothing moves it. */
+.sfb-foot { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 0.5rem; padding: 0.5rem 1rem 0.625rem; color: var(--sfb-faint); font-size: .75rem; line-height: 1.25rem; }
+.sfb-foot a { color: var(--sfb-muted); text-decoration: none; border-radius: var(--sfb-radius); }
+.sfb-foot a:hover { color: var(--sfb-text); text-decoration: underline; }
+.sfb-foot a:focus-visible { outline: 0.125rem solid var(--sfb-accent); outline-offset: 0.125rem; }
+
+.sfb-toast { position: fixed; left: 50%; bottom: 0.875rem; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 1.5rem); padding: 0.4375rem 0.75rem; border-radius: var(--sfb-radius-lg); background: var(--sfb-text); color: var(--sfb-bg); font-weight: 500; box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35); animation: sfb-fade 0.2s ease; }
+@keyframes sfb-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* What's left to do after a form went on the page. It floats, so nothing under it moves. */
+.sfb-notice { position: fixed; right: 0.875rem; bottom: 0.875rem; z-index: 51; width: min(23rem, calc(100% - 1.75rem)); display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.5rem 0.625rem; padding: 0.75rem; border: 1px solid var(--sfb-line-strong); border-radius: var(--sfb-radius-lg); background: var(--sfb-panel); color: var(--sfb-text); box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35); animation: sfb-fade 0.2s ease; }
+.sfb-notice-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--sfb-radius); background: #fff; }
+.sfb-notice-mark svg { width: 1.125rem; height: 1.125rem; }
+.sfb-notice-text { grid-column: 2; margin: 0; line-height: 1.45; }
+.sfb-notice-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.375rem; }
+
+/* Narrow panels (the panel's own width: Framer lets people resize it): the preview gives way to the outline and the inspector */
+@container sfb (max-width: 53.75rem) {
+  .sfb-body { grid-template: minmax(0, 1fr) auto / 13.125rem minmax(0, 1fr); }
+  .sfb-stage { display: none; }
+  .sfb-outline, .sfb-side, .sfb-stage { border-bottom: 1px solid var(--sfb-line); }
+  .sfb-body[data-preview="on"] { grid-template-columns: minmax(0, 1fr); }
+  .sfb-body[data-preview="on"] .sfb-stage { display: flex; }
+  .sfb-body[data-preview="on"] .sfb-outline, .sfb-body[data-preview="on"] .sfb-side { display: none; }
+}
+@container sfb (max-width: 35rem) {
+  .sfb-body { grid-template-columns: minmax(0, 1fr); }
+  .sfb-body:not([data-tab], [data-preview]) { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .sfb-outline { border-right: 0; border-bottom: 1px solid var(--sfb-line); max-height: 40vh; }
+  .sfb-inspector, .sfb-side { border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sfb *, .sfb *::before, .sfb *::after { transition: none !important; animation: none !important; } }
+
+.sfb-preview-toggle { display: none; }
+@container sfb (max-width: 53.75rem) {
+  /* A row of its own under the columns: floating, it covered the inspector's last setting and Ask AI's Send. */
+  .sfb-preview-toggle { display: inline-flex; grid-column: 1 / -1; justify-self: end; margin: 0.375rem 0.625rem; background: var(--sfb-surface); border-color: var(--sfb-line-strong); color: var(--sfb-text); }
+}
+
+/* An AI draft (Screens.tsx Describe): under the starting points, with the same gaps. */
+.sfb-describe { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+.sfb-describe .sfb-actions { align-items: center; }
+.sfb-describe .sfb-row { padding-inline: 0; }
+
+/* An answer inside text (tokens.tsx): a quiet tag with the question's name, never {code}. */
+.sfb-token { display: inline-block; padding: 0 0.3125rem; margin: 0 1px; border-radius: var(--sfb-radius); background: var(--sfb-accent-soft); color: var(--sfb-text); font-size: .75rem; line-height: 1.5; vertical-align: baseline; }
+.sfb-insert { margin-top: 0.25rem; }
+
+/* Integrations (Live.tsx): rows that aren't label and control, and each emailed address set. */
+.sfb-pad { padding: 0.25rem 0.75rem 0.5rem; }
+.sfb-amount { display: flex; gap: 0.5rem; align-items: center; }
+/* Four signs, what to use and its number: on a narrow panel the number goes under. */
+.sfb-formula-step { flex-wrap: wrap; }
+.sfb-formula-step .sfb-select-wrap { flex: 1 1 8rem; }
+.sfb-formula-step .sfb-number { flex: 1 1 5rem; width: auto; }
+.sfb-owner-foot { padding-top: 0; }
+.sfb-link-danger { color: var(--sfb-danger); }
+.sfb-stack { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
+/* In the app there's room: a wider outline and inspector, and labels that aren't cut short. */
+@container sfb (min-width: calc(infinity * 0.0625rem)) {
+  .sfb[data-skin="seaforms"] .sfb-body:not([data-tab]) { grid-template-columns: 16.25rem minmax(0, 1fr) 21.25rem; }
+  .sfb[data-skin="seaforms"] .sfb-row:not(.sfb-row-stack) { grid-template-columns: 6rem minmax(0, 1fr); }
+}
+/* In the app, Settings, Integrations and Logic read as a page: one column of a comfortable width, centred, with room for its labels. */
+.sfb[data-skin="seaforms"] .sfb-body:is([data-tab="settings"], [data-tab="integrations"], [data-tab="logic"]) .sfb-page > * { width: 100%; max-width: 47.5rem; justify-self: center; }
+.sfb[data-skin="seaforms"] .sfb-body:is([data-tab="settings"], [data-tab="integrations"]) .sfb-row:not(.sfb-row-stack) { grid-template-columns: 8.75rem minmax(0, 1fr); gap: 0.75rem; padding: 0.3125rem 1rem; }
+.sfb[data-skin="seaforms"] .sfb-body:is([data-tab="settings"], [data-tab="integrations"], [data-tab="logic"]) .sfb-page { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 1.5rem 3rem; gap: 1rem; }
+
+/* Pages of settings (Setting and Group in controls.tsx): a card per group, a row per setting with its
+   words on the left and its control on the right; stacked in a narrow panel. */
+.sfb-group { display: block; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-surface); overflow: clip; }
+.sfb-group-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 0.875rem 1rem 0.75rem; background: var(--sfb-panel); }
+.sfb-group-head h3 { margin: 0; font-size: .75rem; font-weight: 600; }
+.sfb-group-head p { margin: 0.125rem 0 0; color: var(--sfb-muted); }
+.sfb-setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1.5rem; padding: 0.75rem 1rem; }
+/* A group that opens from its heading (Messages), and the parts in it. */
+.sfb-group-toggle { display: flex; align-items: center; gap: 0.25rem; padding: 0; border: 0; background: none; color: var(--sfb-text); font: inherit; }
+.sfb-group-part { padding: 0.75rem 0 0.625rem; }
+.sfb-group-part h4 { margin: 0 0 0.25rem; padding: 0 1rem; font-size: .75rem; font-weight: 600; }
+.sfb-group-part .sfb-row { padding: 0.25rem 1rem; }
+.sfb-group > * + *, .sfb-setting + .sfb-setting { border-top: 1px solid var(--sfb-line); }
+.sfb-setting[data-wide] { grid-template-columns: minmax(0, 1fr); }
+.sfb-setting-text { min-width: 0; }
+.sfb-setting[data-logo] { grid-template-columns: auto minmax(0, 1fr) auto; }
+/* A brand's mark is drawn for a light background, so its tile stays white in every theme. */
+.sfb-setting-logo { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--sfb-line); border-radius: 0.5rem; background: #fff; }
+.sfb-setting-title { display: block; font-weight: 500; color: var(--sfb-text); }
+.sfb-setting-desc { margin: 0.125rem 0 0; color: var(--sfb-muted); font-size: .75rem; line-height: 1.4; }
+.sfb-setting-control { min-width: 0; display: flex; justify-content: flex-end; }
+.sfb-setting-control > .sfb-contents { display: flex; flex-direction: column; align-items: flex-end; gap: 0.375rem; min-width: 0; }
+.sfb-setting:not([data-wide]) .sfb-setting-control :is(.sfb-input, .sfb-select-wrap, .sfb-values) { width: 16.25rem; }
+.sfb-setting[data-wide] .sfb-setting-control > .sfb-contents { flex: 1; align-items: stretch; }
+.sfb-setting .sfb-seg { width: auto; }
+.sfb-setting .sfb-seg button { flex: none; padding: 0 0.75rem; }
+.sfb-group-foot { padding: 0.625rem 1rem 0.75rem; }
+.sfb-group-note { padding: 0.75rem 1rem; color: var(--sfb-muted); }
+.sfb-group-note.sfb-error { color: var(--sfb-danger); }
+.sfb-live-warning { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; color: var(--sfb-text); }
+.sfb-live-warning p { flex: 1 1 14rem; margin: 0; }
+/* A fold inside a group: its heading lines up with the settings around it. */
+.sfb-fold { border-bottom: 0; }
+.sfb-fold > .sfb-group-toggle { width: 100%; padding: 0.625rem 1rem; font-weight: 500; }
+.sfb-fold > .sfb-group-toggle .sfb-faint { margin-left: auto; font-size: .75rem; font-weight: 400; }
+.sfb-fold-body > * { border-top: 1px solid var(--sfb-line); }
+/* A rule for which event is booked: its rows need the room, so its buttons sit at the top. */
+.sfb-route { align-items: start; gap: 0.375rem; grid-template-columns: auto minmax(0, 1fr) auto; padding: 0.5rem 0; }
+.sfb-route .sfb-icon { opacity: 1 !important; }
+/* A switched-on app's own settings, set in from the row that switched it on. */
+.sfb-subsettings { display: grid; padding-left: 1rem; }
+.sfb-subsettings > * + * { border-top: 1px solid var(--sfb-line); }
+.sfb-subsettings > .sfb-error { margin: 0; padding: 0.75rem 1rem; }
+@container sfb (max-width: 37.5rem) {
+  .sfb-setting { grid-template-columns: minmax(0, 1fr); }
+  .sfb-setting-control > .sfb-contents { flex: 1; align-items: stretch; }
+  .sfb-setting:not([data-wide]) .sfb-setting-control :is(.sfb-input, .sfb-select-wrap, .sfb-values) { width: 100%; }
+  .sfb-setting .sfb-seg button { flex: 1 1 auto; padding: 0 0.25rem; }
+  .sfb-setting:has(.sfb-toggle) { grid-template-columns: minmax(0, 1fr) auto; }
+  .sfb-setting[data-logo] { grid-template-columns: auto minmax(0, 1fr); }
+  .sfb-setting[data-logo] .sfb-setting-control { grid-column: 1 / -1; }
+  .sfb-setting[data-logo]:has(.sfb-toggle) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .sfb-setting[data-logo]:has(.sfb-toggle) .sfb-setting-control { grid-column: auto; }
+}
+/* An answer's move and remove buttons show on the row you're on, so the list reads as answers. */
+.sfb-option .sfb-icon { opacity: 0; transition: opacity .12s; }
+.sfb-option:hover .sfb-icon, .sfb-option:focus-within .sfb-icon { opacity: 1; }
+.sfb-option .sfb-icon:disabled { opacity: 0 !important; }
+/* A text box with answers as tags (TokenField in tokens.tsx). */
+.sfb-tokenfield { height: auto; min-height: var(--sfb-control); padding: 0.3125rem 0.4375rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.sfb-tokenfield:not([data-multiline]) { white-space: nowrap; overflow: hidden; }
+.sfb-tokenfield:focus { outline: none; border-color: var(--sfb-accent); }
+.sfb-tokenfield:empty::before { content: attr(data-placeholder); color: var(--sfb-faint); }
+.sfb-tokenfield .sfb-token { cursor: default; user-select: all; }
+/* Logic (Logic.tsx, FlowMap.tsx): the form's flow on a canvas that fills the tab. Steps are cards,
+   forks carry their condition on the arrow, zoom controls float bottom right. */
+.sfb-logic { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
+.sfb[data-skin="seaforms"] .sfb-logic { grid-template-columns: minmax(0, 1fr) 21.25rem; }
+.sfb-logic-map { position: relative; min-width: 0; min-height: 0; display: flex; }
+.sfb-logic-side { min-height: 0; display: flex; flex-direction: column; }
+.sfb-logic-side > .sfb-side { flex: 1; }
+.sfb-logic-back { display: none; }
+/* A narrow panel: the map fills it, and a click swaps to the inspector with a way back. */
+@container sfb (max-width: 47.5rem) {
+  .sfb .sfb-logic, .sfb[data-skin] .sfb-logic { grid-template-columns: minmax(0, 1fr); }
+  .sfb-logic-side { display: none; }
+  .sfb-logic[data-open] .sfb-logic-map { display: none; }
+  .sfb-logic[data-open] .sfb-logic-side { display: flex; }
+  .sfb-logic[data-open] .sfb-logic-back { display: inline-flex; align-self: flex-start; margin: 0.625rem 0.75rem 0; }
+  .sfb-logic-side > .sfb-side { border-left: 0; }
+}
+.sfb-flow { position: relative; flex: 1; min-width: 0; overflow: hidden; overflow: clip; outline: none; cursor: grab; touch-action: none; user-select: none;
+  background-color: var(--sfb-canvas); background-image: radial-gradient(circle, color-mix(in srgb, var(--sfb-text) 14%, transparent) 1px, transparent 1.2px); }
+.sfb-flow[data-dragging] { cursor: grabbing; }
+.sfb-flow[data-dragging] * { cursor: grabbing !important; }
+.sfb-flow-plane { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+.sfb-flow-plane[data-ease] { transition: transform 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .sfb-flow-plane[data-ease] { transition: none; } }
+.sfb-flow-lines { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.sfb-flow { --sfb-flow-line: color-mix(in srgb, var(--sfb-text) 32%, transparent); }
+.sfb-flow-lines path { fill: none; stroke: var(--sfb-flow-line); stroke-width: 1.5; }
+.sfb-flow-lines path[data-branch] { stroke: var(--sfb-accent); }
+.sfb-flow-lines path[data-otherwise] { stroke-dasharray: 4 4; }
+.sfb-flow-lines .sfb-flow-tip { fill: none; stroke: var(--sfb-flow-line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: none; }
+.sfb-flow-lines .sfb-flow-tip[data-branch] { stroke: var(--sfb-accent); }
+.sfb-flow-when { position: absolute; translate: -50% -50%; max-width: 17.5rem; padding: 0.125rem 0.5625rem; border: 1px solid var(--sfb-line-strong); border-radius: calc(infinity * 1px); background: var(--sfb-flow-card, var(--sfb-surface)); color: var(--sfb-muted); font-size: .75rem; line-height: 1.125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfb-flow-when[data-branch] { border-color: color-mix(in srgb, var(--sfb-accent) 50%, transparent); background: color-mix(in srgb, var(--sfb-accent) 10%, var(--sfb-flow-card, var(--sfb-surface))); color: var(--sfb-accent); }
+.sfb-flow-pill { position: absolute; display: grid; place-items: center; border: 1px solid var(--sfb-line-strong); border-radius: calc(infinity * 1px); background: var(--sfb-flow-card, var(--sfb-surface)); color: var(--sfb-muted); font-size: .75rem; font-weight: 500; }
+.sfb-flow-card { position: absolute; display: flex; flex-direction: column; padding: 0 0 0.375rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius-lg); background: var(--sfb-flow-card, var(--sfb-surface)); box-shadow: 0 1px 0.125rem rgba(0, 0, 0, 0.05), 0 0.25rem 0.75rem -0.375rem rgba(0, 0, 0, 0.12); overflow: hidden; }
+.sfb-flow-card[data-kind="run"] { padding: 0.375rem 0; background: var(--sfb-flow-run, var(--sfb-raised)); box-shadow: none; }
+.sfb-flow-card[data-kind="area"] { padding: 0; }
+.sfb-flow-card[data-kind="area"] > .sfb-flow-head { flex: none; }
+.sfb-flow-card[data-off] { border-style: dashed; }
+.sfb-flow-head, .sfb-flow-row { display: flex; align-items: center; gap: 0.5625rem; width: 100%; border: 0; background: none; color: var(--sfb-text); text-align: start; cursor: pointer; font: inherit; }
+.sfb .sfb-flow-head { flex: none; height: 2.375rem; padding: 0 0.75rem; font-weight: 600; }
+.sfb-flow-card > .sfb-flow-head { border-bottom: 1px solid var(--sfb-line); margin-bottom: 0.375rem; height: 2.3125rem; }
+.sfb-flow-head:hover .sfb-flow-text { color: var(--sfb-accent); }
+.sfb-flow-row { flex: none; height: 1.875rem; padding: 0 0.75rem; }
+.sfb-flow-row:hover { background: var(--sfb-raised); }
+.sfb-flow-row[data-empty] { color: var(--sfb-faint); cursor: default; }
+.sfb-flow-row[data-empty]:hover { background: none; }
+.sfb-flow-row .sfb-glyph { color: var(--sfb-muted); }
+.sfb-flow-row[data-off] .sfb-flow-text { color: var(--sfb-faint); }
+.sfb-flow-head:focus-visible, .sfb-flow-row:focus-visible, .sfb-flow-ending:focus-visible { outline: 0.125rem solid var(--sfb-accent); outline-offset: -0.125rem; }
+.sfb-flow-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfb .sfb-flow-ending { flex-direction: row; align-items: center; gap: 0.5625rem; padding: 0 0.75rem; color: var(--sfb-text); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.sfb-flow-ending:hover { border-color: var(--sfb-accent); }
+.sfb-flow-ending .sfb-glyph { color: var(--sfb-ok); }
+.sfb-flow-never { flex: none; padding: 0 0.375rem; border-radius: 0.25rem; background: var(--sfb-danger-soft); color: var(--sfb-danger); font-size: .75rem; font-weight: 600; line-height: 1.125rem; }
+.sfb-flow-controls { position: absolute; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: 0.125rem; padding: 0.1875rem; border: 1px solid var(--sfb-line); border-radius: 0.625rem; background: var(--sfb-flow-card, var(--sfb-surface)); box-shadow: 0 0.25rem 1rem -0.375rem rgba(0, 0, 0, 0.2); }
+.sfb-flow-controls button { display: grid; place-items: center; min-width: 1.875rem; height: 1.875rem; padding: 0 0.375rem; border: 0; border-radius: 0.4375rem; background: none; color: var(--sfb-muted); cursor: pointer; font: inherit; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.sfb-flow-controls button:hover:not(:disabled) { background: var(--sfb-raised); color: var(--sfb-text); }
+.sfb-flow-controls button:disabled { opacity: 0.4; cursor: default; }
+.sfb-flow-controls svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sfb-flow-pct { min-width: 3rem !important; }
+.sfb-flow-sep { width: 1px; height: 1.125rem; margin: 0 0.1875rem; background: var(--sfb-line); }
+.sfb-flow-notes { position: absolute; top: 1rem; left: 1rem; right: 1rem; max-width: 35rem; margin: 0; padding: 0.625rem 0.875rem; display: grid; gap: 0.375rem; list-style: none; border: 1px solid color-mix(in srgb, var(--sfb-warn) 45%, var(--sfb-line)); border-radius: var(--sfb-radius-lg); background: var(--sfb-flow-card, var(--sfb-surface)); box-shadow: 0 0.25rem 1rem -0.375rem rgba(0, 0, 0, 0.2); }
+.sfb-flow-notes li { display: flex; gap: 0.5rem; align-items: flex-start; }
+.sfb-flow-notes svg { flex: none; width: 1rem; height: 1rem; margin-top: 0.125rem; color: var(--sfb-warn); }
+.sfb-flow-row[aria-current="true"] { background: var(--sfb-accent-soft); }
+.sfb-flow-row[aria-current="true"] .sfb-glyph, .sfb-flow-head[aria-current="true"] .sfb-flow-text { color: var(--sfb-accent); }
+.sfb-flow-head[aria-current="true"] .sfb-num { background: var(--sfb-accent-soft); color: var(--sfb-accent); }
+.sfb-flow-ending[aria-current="true"] { border-color: var(--sfb-accent); }
+/* Light skins: cards are the panel's white on the grey canvas (their "surface" grey is the canvas's own). */
+.sfb[data-skin="framer"]:not([data-theme="dark"]), .sfb[data-skin="wordpress"], .sfb[data-skin="seaforms"]:not([data-theme="dark"]) { --sfb-flow-card: var(--sfb-panel); --sfb-flow-run: var(--sfb-surface); }
+.sfb[data-skin="seaforms"]:not([data-theme="dark"]) { --sfb-flow-card: var(--sfb-surface); --sfb-flow-run: var(--sfb-raised); }
+/* Dragging (drag.tsx): a grip on each row, the held row faded where it was, a ghost under the
+   pointer and a line where it will land. Nothing slides. */
+.sfb-grip { flex: none; display: inline-grid; place-items: center; width: 1.125rem; height: 1.375rem; padding: 0; border: 0; border-radius: 0.25rem; background: none; color: var(--sfb-faint); cursor: grab; touch-action: none; }
+.sfb-grip:hover { color: var(--sfb-text); background: var(--sfb-raised); }
+.sfb-grip:focus-visible { outline: 0.125rem solid var(--sfb-accent); outline-offset: 0; color: var(--sfb-text); }
+.sfb-item, .sfb-step-row { touch-action: pan-y; }
+[data-held] { opacity: 0.4; }
+.sfb-step-end { position: relative; }
+:is(.sfb-item, .sfb-step-row, .sfb-option, .sfb-step-end)[data-drop]::after { content: ""; position: absolute; left: 0.375rem; right: 0.375rem; height: 0.125rem; border-radius: 1px; background: var(--sfb-accent); pointer-events: none; z-index: 2; }
+:is(.sfb-item, .sfb-step-row, .sfb-option)[data-drop="before"]::after { top: -0.125rem; }
+:is(.sfb-item, .sfb-step-row, .sfb-option)[data-drop="after"]::after { bottom: -0.125rem; }
+.sfb-step-end[data-drop]::after { top: 0; }
+.sfb-option[data-drop]::after { left: 0; right: 0; }
+.sfb-drag-ghost { display: flex; align-items: center; gap: 0.5rem; width: max-content; max-width: 16.25rem; height: 1.875rem; padding: 0 0.625rem; border: 1px solid var(--sfb-line-strong); border-radius: var(--sfb-radius); background: var(--sfb-panel); color: var(--sfb-text); font: var(--sfb-size)/1.45 var(--sfb-font); box-shadow: 0 0.5rem 1.5rem -0.5rem rgba(0, 0, 0, 0.35); cursor: grabbing; }
+.sfb-drag-ghost .sfb-item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The question's type: a button that looks like the other selects, its icon first. */
+.sfb-insp-head > .sfb-menu-wrap { flex: 1; min-width: 0; }
+.sfb-insp-head > .sfb-menu-wrap > .sfb-menu-button { width: 100%; }
+.sfb-type-button { position: relative; display: flex; align-items: center; gap: 0.5rem; width: 100%; height: var(--sfb-control); padding: 0 1.875rem 0 0.5rem; border: 1px solid var(--sfb-line); border-radius: var(--sfb-radius); background: var(--sfb-input); color: var(--sfb-text); cursor: pointer; }
+.sfb-menu-button:hover .sfb-type-button { border-color: var(--sfb-line-strong); }
+.sfb-menu-button[aria-expanded="true"] .sfb-type-button, .sfb-menu-button:focus-visible .sfb-type-button { border-color: var(--sfb-accent); }
+.sfb-type-button .sfb-glyph { color: var(--sfb-muted); }
+.sfb-type-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.sfb-menu-item[aria-current="true"] { background: var(--sfb-accent-soft); }
+.sfb-menu-item[aria-current="true"] .sfb-glyph { color: var(--sfb-accent); }
+/* A narrow panel (where the preview gives way too): the status is its coloured dot, the words in its
+   tooltip (and still read out). */
+@container sfb (max-width: 53.75rem) {
+  .sfb-status-text, .sfb-ask-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sfb-status { flex: none; padding: 0.375rem; cursor: default; }
+  .sfb-head { gap: 0.375rem; }
+  .sfb-tabs button { padding: 0 0.375rem; }
+}
+/* Narrower than Framer's smallest window (45rem): the tabs take a row of their own, which scrolls if even that's too short. */
+@container sfb (width < 45rem) {
+  .sfb-head { flex-wrap: wrap; height: auto; padding-top: 0.25rem; gap: 0 0.375rem; }
+  .sfb-head > .sfb-back { flex: 1 1 0; margin-right: auto; }
+  .sfb-head > span:empty { display: none; }
+  .sfb-head > .sfb-tabs { order: 1; flex: 0 0 100%; padding: 0.25rem 0; overflow-x: auto; scrollbar-width: none; }
+  .sfb-tabs button { flex: none; }
+}
+@container sfb (max-width: 35rem) { .sfb-tabs button { flex: 1 0 auto; padding: 0 0.25rem; } }
+
+/* Plans (plan.tsx): a small tag on what's above the site's plan, a dimmed control that still works,
+   and the upgrade window. Fades only, in each host's own colours. */
+.sfb-setting-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.375rem; }
+.sfb-setting-head .sfb-plan-tag { margin-left: 0; }
+.sfb-plan-tag { display: inline-flex; align-items: center; height: 1rem; padding: 0 0.375rem; margin-left: 0.375rem; border: 0; border-radius: calc(infinity * 1px); background: var(--sfb-accent-soft); color: var(--sfb-accent); font: 600 .75rem/1 var(--sfb-font); letter-spacing: 0.02em; vertical-align: 1px; cursor: pointer; }
+.sfb-plan-tag:hover { background: var(--sfb-accent); color: var(--sfb-accent-text); }
+.sfb-plan-tag:focus-visible { outline: 0.125rem solid var(--sfb-accent); outline-offset: 0.125rem; }
+.sfb-plan-tag-lg { height: 1.25rem; padding: 0 0.5rem; margin: 0; font-size: .75rem; cursor: default; justify-self: start; }
+.sfb-plan-tag-lg:hover { background: var(--sfb-accent-soft); color: var(--sfb-accent); }
+.sfb-gated { display: contents; }
+.sfb-gated > * { opacity: 0.55; transition: opacity 0.15s; }
+.sfb-gated:hover > *, .sfb-gated:focus-within > * { opacity: 0.9; }
+.sfb-scrim { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.45); animation: sfb-fade 0.18s ease-out; }
+.sfb-upgrade { display: grid; gap: 0.625rem; width: min(26.25rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; padding: 1.25rem; border: 1px solid var(--sfb-line-strong); border-radius: var(--sfb-radius-lg); background: var(--sfb-surface); color: var(--sfb-text); box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.4); }
+.sfb-upgrade h2 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.sfb-upgrade p { margin: 0; line-height: 1.5; }
+.sfb-upgrade-what { color: var(--sfb-text); }
+.sfb-upgrade-list { margin: 0; padding-left: 1.125rem; display: grid; gap: 0.25rem; line-height: 1.45; }
+.sfb-upgrade-price b { font-weight: 600; }
+.sfb-upgrade-also { color: var(--sfb-muted); font-size: .75rem; }
+.sfb-upgrade-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; margin-top: 0.375rem; }
+.sfb-upgrade-actions a.sfb-button, .sfb-setting-control a.sfb-button { text-decoration: none; }
+
+/*
+ * The right column (Side.tsx): the inspector, or Ask AI (chat/Chat.tsx). Its two tabs sit at the top
+ * from the start, and the column keeps its width, so opening the chat moves nothing else.
+ */
+.sfb-side { min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--sfb-line); background: var(--sfb-panel); }
+.sfb-side-head { flex: none; display: flex; gap: 0.125rem; padding: 0.375rem; border-bottom: 1px solid var(--sfb-line); }
+.sfb-side-head button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; height: var(--sfb-control); border: 0; border-radius: var(--sfb-radius); background: none; color: var(--sfb-muted); font: inherit; font-weight: 500; cursor: pointer; }
+.sfb-side-head button:hover { color: var(--sfb-text); }
+.sfb-side-head button[aria-selected="true"] { background: var(--sfb-raised); color: var(--sfb-text); }
+.sfb-side-head svg, .sfb-ask-button svg { color: var(--sfb-accent); }
+.sfb-side-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+.sfb-side-body[hidden] { display: none; }
+.sfb-side-body > .sfb-inspector { flex: 1; border-left: 0; overflow: visible; }
+.sfb-chat-mount { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sfb-chat-mount:empty { display: none; }
+.sfb-chat-mount:not(:empty) + .sfb-chat-loading { display: none; }
+.sfb-chat-loading { margin: 0.875rem 0.75rem; }
+/* Ask AI's Elements (chat/Chat.tsx) sit on the column's panel, so that's their background. */
+.sfb-chat { --background: var(--sfb-panel); }
+.sfb-ask-button[aria-pressed="true"] { background: var(--sfb-accent-soft); border-color: color-mix(in srgb, var(--sfb-accent) 45%, var(--sfb-line-strong)); }
+/* A narrow panel stacks the column under the outline, its own Ask AI tab in reach: the header keeps its room. */
+@container sfb (max-width: 40rem) { .sfb-ask-button { display: none; } }
+

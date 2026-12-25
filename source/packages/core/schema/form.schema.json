@@ -1,0 +1,3752 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^frm_[a-z2-7]{10}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "name": {
+      "description": "The form's name as its owner wrote it. Publishing writes in the name the form has then, so a draft's own is replaced; revisions published before forms carried their name have none.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\r\\n]*$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "locale": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 35,
+      "description": "A language and region tag, like en-US or en-AU: how dates, times and prices are written."
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A time zone's name, like America/New_York: what \"today\" means in the form."
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "steps",
+          "logic",
+          "checks",
+          "files",
+          "priced",
+          "payment",
+          "coupons",
+          "calculations",
+          "summary",
+          "conversational",
+          "save-resume",
+          "booking"
+        ]
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "steps",
+            "single",
+            "conversational"
+          ],
+          "description": "\"conversational\" is one question at a time: Pro and up (`conversational`)."
+        },
+        "progress": {
+          "type": "object",
+          "properties": {
+            "bar": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "boolean"
+            },
+            "time": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "next": {
+              "type": "string",
+              "minLength": 1
+            },
+            "back": {
+              "type": "string",
+              "minLength": 1
+            },
+            "submit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "submitting": {
+              "type": "string"
+            },
+            "saveLater": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "next",
+            "back",
+            "submit"
+          ],
+          "additionalProperties": false
+        },
+        "estimatedSeconds": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "requiredMarker": {
+          "type": "string",
+          "enum": [
+            "asterisk",
+            "optional-label",
+            "none"
+          ]
+        },
+        "badge": {
+          "type": "boolean"
+        },
+        "saveResume": {
+          "description": "The \"Save and finish later\" button, which emails the visitor a link to their answers. Pro and up (`save-resume`).",
+          "type": "boolean"
+        },
+        "summary": {
+          "description": "The itemised running total beside the form, following the visitor across steps. Prices beside each answer show without it. Pro and up (`summary`).",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "all"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Id"
+                  }
+                }
+              ]
+            },
+            "showTax": {
+              "type": "boolean"
+            },
+            "showDeposit": {
+              "type": "boolean"
+            },
+            "showBalance": {
+              "type": "boolean"
+            },
+            "emptyText": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "lines"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "mode",
+        "progress",
+        "labels",
+        "requiredMarker",
+        "badge"
+      ],
+      "additionalProperties": false
+    },
+    "steps": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string"
+          },
+          "blocks": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Field"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "group"
+                    },
+                    "id": {
+                      "$ref": "#/$defs/Id"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "blocks": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/Field"
+                          },
+                          {
+                            "$ref": "#/$defs/Content"
+                          }
+                        ]
+                      }
+                    },
+                    "visibleWhen": {
+                      "$ref": "#/$defs/Condition"
+                    },
+                    "width": {
+                      "type": "string",
+                      "enum": [
+                        "full",
+                        "half",
+                        "third"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "blocks"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "$ref": "#/$defs/Content"
+                }
+              ]
+            }
+          },
+          "visibleWhen": {
+            "$ref": "#/$defs/Condition"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "assert": {
+                  "$ref": "#/$defs/Condition"
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Key"
+                  }
+                },
+                "when": {
+                  "$ref": "#/$defs/Condition"
+                }
+              },
+              "required": [
+                "id",
+                "assert",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "blocks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "currency": {
+      "$ref": "#/$defs/Currency"
+    },
+    "variables": {
+      "description": "Pro and up (`calculations`)",
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/Key"
+          },
+          "expr": {
+            "$ref": "#/$defs/Expr"
+          },
+          "when": {
+            "$ref": "#/$defs/Condition"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "number",
+              "money",
+              "percent"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "addToPrice": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "expr"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "charges": {
+      "description": "Pro and up (`calculations`)",
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Charge"
+      }
+    },
+    "tax": {
+      "description": "Pro and up (`calculations`)",
+      "$ref": "#/$defs/Tax"
+    },
+    "minimum": {
+      "description": "Pro and up (`calculations`)",
+      "$ref": "#/$defs/Minimum"
+    },
+    "endings": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/Id"
+          },
+          "when": {
+            "$ref": "#/$defs/Condition"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string"
+          },
+          "showSummary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "messages": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "required",
+          "invalid_email",
+          "invalid_phone",
+          "invalid_url",
+          "invalid_number",
+          "invalid_date",
+          "pattern",
+          "too_short",
+          "too_long",
+          "too_small",
+          "too_large",
+          "too_few",
+          "too_many",
+          "file_type",
+          "file_too_large",
+          "too_many_files",
+          "date_too_early",
+          "date_too_late",
+          "date_unavailable",
+          "slot_taken",
+          "payment_failed",
+          "payment_required",
+          "disposable_email",
+          "blocked_email",
+          "closed",
+          "paused",
+          "rate_limited",
+          "network",
+          "server",
+          "price_changed"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "assets": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/Id"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height",
+          "alt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "revision",
+    "locale",
+    "timezone",
+    "presentation",
+    "steps",
+    "endings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+      "description": "A step, block, ending or line id."
+    },
+    "Field": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "text"
+            },
+            "default": {
+              "type": "string"
+            },
+            "minLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxLength": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "pattern": {
+              "type": "string",
+              "enum": [
+                "digits",
+                "letters",
+                "alphanumeric",
+                "postcode-au",
+                "postcode-uk",
+                "zip-us",
+                "abn",
+                "vat-eu"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "textarea"
+            },
+            "default": {
+              "type": "string"
+            },
+            "minLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxLength": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "email"
+            },
+            "default": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "phone"
+            },
+            "default": {
+              "type": "string"
+            },
+            "defaultCountry": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "url"
+            },
+            "default": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "number"
+            },
+            "default": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "integer": {
+              "type": "boolean"
+            },
+            "prefix": {
+              "type": "string",
+              "maxLength": 16
+            },
+            "suffix": {
+              "type": "string",
+              "maxLength": 16
+            },
+            "unitPrice": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "choice"
+            },
+            "default": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/OptionValue"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/OptionValue"
+                  }
+                }
+              ]
+            },
+            "display": {
+              "type": "string",
+              "enum": [
+                "radio",
+                "chips",
+                "cards",
+                "segment",
+                "dropdown",
+                "swatch",
+                "image"
+              ]
+            },
+            "multiple": {
+              "type": "boolean"
+            },
+            "minSelected": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxSelected": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "options": {
+              "minItems": 1,
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Option"
+              }
+            },
+            "other": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "placeholder": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type",
+            "display",
+            "options"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "checkbox"
+            },
+            "default": {
+              "type": "boolean"
+            },
+            "price": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "consent"
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "quantity"
+            },
+            "default": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "min": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "max": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "step": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "unitPrice": {
+              "type": "number"
+            },
+            "unitLabel": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "date"
+            },
+            "default": {
+              "type": "string"
+            },
+            "min": {
+              "type": "string",
+              "pattern": "^(today|[+-]\\d{1,4}[dwmy]|\\d{4}-\\d{2}-\\d{2})$"
+            },
+            "max": {
+              "type": "string",
+              "pattern": "^(today|[+-]\\d{1,4}[dwmy]|\\d{4}-\\d{2}-\\d{2})$"
+            },
+            "disabledWeekdays": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              }
+            },
+            "blockedDates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "time"
+            },
+            "default": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "min": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "max": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "stepMinutes": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "file"
+            },
+            "accept": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "maxSizeMB": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "description": "Megabytes. 25 is the most Seaforms takes today: more is taken as 25."
+            },
+            "maxFiles": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type",
+            "accept",
+            "maxSizeMB"
+          ],
+          "additionalProperties": false,
+          "description": "Files the visitor attaches. Starter and up (`files`)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "rating"
+            },
+            "default": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "max": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 5
+                },
+                {
+                  "type": "number",
+                  "const": 10
+                }
+              ]
+            },
+            "min": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0
+                },
+                {
+                  "type": "number",
+                  "const": 1
+                }
+              ]
+            },
+            "display": {
+              "type": "string",
+              "enum": [
+                "stars",
+                "numbers"
+              ]
+            },
+            "minLabel": {
+              "type": "string"
+            },
+            "maxLabel": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type",
+            "max",
+            "display"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "hidden"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "query"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "const": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "const"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "string",
+                      "enum": [
+                        "url",
+                        "path",
+                        "title",
+                        "referrer"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "page"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "payment"
+            },
+            "amount": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "fixed": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "fixed"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "const": "total"
+                    },
+                    "deposit": {
+                      "$ref": "#/$defs/Deposit"
+                    }
+                  },
+                  "required": [
+                    "from"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "expr": {
+                      "$ref": "#/$defs/Expr"
+                    }
+                  },
+                  "required": [
+                    "expr"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Worked out by formula. Pro and up (`calculations`)."
+                }
+              ]
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "receiptEmailField": {
+              "$ref": "#/$defs/Key"
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type",
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "field"
+            },
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "labelHidden": {
+              "type": "boolean"
+            },
+            "dataLabel": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "help": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "placeholder": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requiredWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "visibleWhen": {
+              "$ref": "#/$defs/Condition"
+            },
+            "prefill": {
+              "type": "object",
+              "properties": {
+                "param": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "param"
+              ],
+              "additionalProperties": false
+            },
+            "autocomplete": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "width": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "third"
+              ]
+            },
+            "messages": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "invalid_email",
+                  "invalid_phone",
+                  "invalid_url",
+                  "invalid_number",
+                  "invalid_date",
+                  "pattern",
+                  "too_short",
+                  "too_long",
+                  "too_small",
+                  "too_large",
+                  "too_few",
+                  "too_many",
+                  "file_type",
+                  "file_too_large",
+                  "too_many_files",
+                  "date_too_early",
+                  "date_too_late",
+                  "date_unavailable",
+                  "slot_taken",
+                  "payment_failed",
+                  "payment_required",
+                  "disposable_email",
+                  "blocked_email",
+                  "closed",
+                  "paused",
+                  "rate_limited",
+                  "network",
+                  "server",
+                  "price_changed"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "intro": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "booking"
+            },
+            "durationMinutes": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 480
+            },
+            "daysAhead": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "A time picked from the owner's calendar. Pro and up (`booking`)."
+        }
+      ],
+      "description": "A question. `type` picks which extra properties apply."
+    },
+    "Key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$",
+      "description": "A field key or variable name: lower case, starts with a letter, frozen after first publish."
+    },
+    "Condition": {
+      "description": "When something applies, as a JSON tree of all / any / not and comparisons.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/Condition"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Key"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "answered",
+                "empty"
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Key"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "neq",
+                "in",
+                "notIn",
+                "includes",
+                "excludes",
+                "includesAny",
+                "includesAll",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "between",
+                "before",
+                "after",
+                "on",
+                "contains",
+                "startsWith",
+                "endsWith"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variable": {
+              "$ref": "#/$defs/Key"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "eq",
+                "neq",
+                "between"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": [
+            "variable",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pricing": {
+              "type": "string",
+              "enum": [
+                "subtotal",
+                "total",
+                "deposit"
+              ]
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "eq",
+                "neq",
+                "between"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": [
+            "pricing",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "OptionValue": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "What conditions, answers and integrations use, never the label."
+    },
+    "Option": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/OptionValue"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "price": {
+          "type": "number"
+        },
+        "asset": {
+          "$ref": "#/$defs/Id"
+        },
+        "swatch": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "disabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Deposit": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "percent": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "percent"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fixed": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "fixed"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Expr": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "A number expression: + - * / ( ) and price(), count(), selected(), answered(), days(), if(), round()…"
+    },
+    "Content": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "content"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image",
+            "divider",
+            "summary",
+            "review",
+            "coupon"
+          ],
+          "description": "\"summary\" is the itemised running total: Pro and up (`summary`)."
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "asset": {
+          "$ref": "#/$defs/Id"
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "all"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Id"
+                  }
+                }
+              ]
+            },
+            "showTax": {
+              "type": "boolean"
+            },
+            "showDeposit": {
+              "type": "boolean"
+            },
+            "showBalance": {
+              "type": "boolean"
+            },
+            "emptyText": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "all"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Id"
+                  }
+                }
+              ]
+            },
+            "editLinks": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "steps",
+            "editLinks"
+          ],
+          "additionalProperties": false
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/Condition"
+        },
+        "intro": {
+          "type": "string"
+        },
+        "width": {
+          "type": "string",
+          "enum": [
+            "full",
+            "half",
+            "third"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "Currency": {
+      "type": "string",
+      "description": "ISO 4217, one Stripe takes card payments in. Unset in a draft means the site's currency; a published revision that shows or charges money has one.",
+      "enum": [
+        "AED",
+        "AFN",
+        "ALL",
+        "AMD",
+        "ANG",
+        "AOA",
+        "ARS",
+        "AUD",
+        "AWG",
+        "AZN",
+        "BAM",
+        "BBD",
+        "BDT",
+        "BIF",
+        "BMD",
+        "BND",
+        "BOB",
+        "BRL",
+        "BSD",
+        "BWP",
+        "BYN",
+        "BZD",
+        "CAD",
+        "CDF",
+        "CHF",
+        "CLP",
+        "CNY",
+        "COP",
+        "CRC",
+        "CVE",
+        "CZK",
+        "DJF",
+        "DKK",
+        "DOP",
+        "DZD",
+        "EGP",
+        "ETB",
+        "EUR",
+        "FJD",
+        "FKP",
+        "GBP",
+        "GEL",
+        "GIP",
+        "GMD",
+        "GNF",
+        "GTQ",
+        "GYD",
+        "HKD",
+        "HNL",
+        "HTG",
+        "HUF",
+        "IDR",
+        "ILS",
+        "INR",
+        "JMD",
+        "JPY",
+        "KES",
+        "KGS",
+        "KHR",
+        "KMF",
+        "KRW",
+        "KYD",
+        "KZT",
+        "LAK",
+        "LBP",
+        "LKR",
+        "LRD",
+        "LSL",
+        "MAD",
+        "MDL",
+        "MKD",
+        "MMK",
+        "MNT",
+        "MOP",
+        "MUR",
+        "MVR",
+        "MWK",
+        "MXN",
+        "MYR",
+        "MZN",
+        "NAD",
+        "NGN",
+        "NIO",
+        "NOK",
+        "NPR",
+        "NZD",
+        "PAB",
+        "PEN",
+        "PGK",
+        "PHP",
+        "PKR",
+        "PLN",
+        "PYG",
+        "QAR",
+        "RON",
+        "RSD",
+        "RUB",
+        "RWF",
+        "SAR",
+        "SBD",
+        "SCR",
+        "SEK",
+        "SGD",
+        "SHP",
+        "SLE",
+        "SOS",
+        "SRD",
+        "STD",
+        "SZL",
+        "THB",
+        "TJS",
+        "TOP",
+        "TRY",
+        "TTD",
+        "TWD",
+        "TZS",
+        "UAH",
+        "USD",
+        "UYU",
+        "UZS",
+        "VND",
+        "VUV",
+        "WST",
+        "XAF",
+        "XCD",
+        "XCG",
+        "XOF",
+        "XPF",
+        "YER",
+        "ZAR",
+        "ZMW"
+      ]
+    },
+    "Charge": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "discount",
+            "surcharge"
+          ]
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "percent": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "percent"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "fixed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "fixed"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "expr": {
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "required": [
+                "expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "amount"
+      ],
+      "additionalProperties": false,
+      "description": "An extra charge or discount on the whole order: on every order, or only when its condition holds."
+    },
+    "Tax": {
+      "type": "object",
+      "properties": {
+        "percent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inclusive": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "percent",
+        "label",
+        "inclusive"
+      ],
+      "additionalProperties": false
+    },
+    "Minimum": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "amount",
+        "label"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "title": "Seaforms form definition (schemaVersion 1)",
+  "$id": "https://seaforms.io/schema/v1/form.schema.json"
+}

@@ -1,0 +1,856 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "formId": {
+      "type": "string",
+      "pattern": "^frm_[a-z2-7]{10}$"
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "open",
+            "paused",
+            "closed"
+          ]
+        },
+        "opensAt": {
+          "type": "string"
+        },
+        "closesAt": {
+          "type": "string"
+        },
+        "maxSubmissions": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "spam": {
+      "type": "object",
+      "properties": {
+        "turnstile": {
+          "type": "boolean"
+        },
+        "honeypot": {
+          "type": "boolean"
+        },
+        "rateLimit": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "event",
+            "off"
+          ]
+        },
+        "blockDisposable": {
+          "type": "boolean"
+        },
+        "blockedDomains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "minFillSeconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "turnstile",
+        "honeypot",
+        "rateLimit",
+        "blockDisposable",
+        "blockedDomains",
+        "minFillSeconds"
+      ],
+      "additionalProperties": false
+    },
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/Id"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "email"
+                  },
+                  "to": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "email",
+                      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    }
+                  },
+                  "replyToField": {
+                    "$ref": "#/$defs/Key"
+                  }
+                },
+                "required": [
+                  "type",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "slack"
+                  },
+                  "connectionId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "channel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A label only. The connection's webhook address decides which channel is posted to, so changing this moves nothing: to post somewhere else, connect that channel's webhook."
+                  },
+                  "mention": {
+                    "type": "string",
+                    "description": "Who the message calls: channel, here, or one person's Slack member ID (U012AB3CD)."
+                  }
+                },
+                "required": [
+                  "type",
+                  "connectionId",
+                  "channel"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "discord",
+                      "teams"
+                    ]
+                  },
+                  "connectionId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "channel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A label only. The connection's webhook address decides which channel is posted to, so changing this moves nothing: to post somewhere else, connect that channel's webhook."
+                  }
+                },
+                "required": [
+                  "type",
+                  "connectionId"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "when": {
+            "$ref": "#/$defs/Condition"
+          },
+          "include": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "all"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Key"
+                }
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "includeSummary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "include"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "confirmations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/Id"
+          },
+          "toField": {
+            "$ref": "#/$defs/Key"
+          },
+          "when": {
+            "$ref": "#/$defs/Condition"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "replyTo": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "fromName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^<>\"\\\\\\r\\n]+$"
+          },
+          "includeAnswers": {
+            "type": "boolean"
+          },
+          "includeSummary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "toField",
+          "subject",
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/Id"
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The one thing Seaforms does with this app, the same for every form (Notion's is add_page). The provider decides it, so this chooses nothing, and anything else is refused."
+          },
+          "when": {
+            "$ref": "#/$defs/Condition"
+          },
+          "mapping": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source": {
+                  "$ref": "#/$defs/Source"
+                }
+              },
+              "required": [
+                "target",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "options": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "connectionId",
+          "action",
+          "mapping",
+          "options"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "coupons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "percent",
+              "fixed"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "maxUses": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "minSubtotal": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "redirects": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^https:\\/\\/.*"
+          },
+          "appendAnswers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Key"
+            }
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "partials": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "requireConsent": {
+          "$ref": "#/$defs/Key"
+        },
+        "retentionDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      },
+      "required": [
+        "enabled",
+        "retentionDays"
+      ],
+      "additionalProperties": false
+    },
+    "retention": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "payments": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "const": "stripe"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "testMode": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "provider",
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "booking": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "cal-com",
+            "calendly"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "$ref": "#/$defs/Condition"
+              },
+              "eventType": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "when",
+              "eventType"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "provider",
+        "connectionId",
+        "eventType"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formId"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+      "description": "A step, block, ending or line id."
+    },
+    "Key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$",
+      "description": "A field key or variable name: lower case, starts with a letter, frozen after first publish."
+    },
+    "Condition": {
+      "description": "When something applies, as a JSON tree of all / any / not and comparisons.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/Condition"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Key"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "answered",
+                "empty"
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Key"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "neq",
+                "in",
+                "notIn",
+                "includes",
+                "excludes",
+                "includesAny",
+                "includesAll",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "between",
+                "before",
+                "after",
+                "on",
+                "contains",
+                "startsWith",
+                "endsWith"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variable": {
+              "$ref": "#/$defs/Key"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "eq",
+                "neq",
+                "between"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": [
+            "variable",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pricing": {
+              "type": "string",
+              "enum": [
+                "subtotal",
+                "total",
+                "deposit"
+              ]
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "eq",
+                "neq",
+                "between"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": [
+            "pricing",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Source": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Key"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "const": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "required": [
+            "const"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "meta": {
+              "type": "string",
+              "enum": [
+                "submission_id",
+                "submitted_at",
+                "revision",
+                "form_name",
+                "site",
+                "page_url",
+                "page_title",
+                "referrer",
+                "locale",
+                "country",
+                "utm_source",
+                "utm_medium",
+                "utm_campaign",
+                "utm_term",
+                "utm_content",
+                "gclid",
+                "fbclid",
+                "msclkid",
+                "inbox_url",
+                "person_name"
+              ]
+            }
+          },
+          "required": [
+            "meta"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variable": {
+              "$ref": "#/$defs/Key"
+            }
+          },
+          "required": [
+            "variable"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pricing": {
+              "type": "string",
+              "enum": [
+                "subtotal",
+                "total",
+                "deposit",
+                "balance",
+                "tax"
+              ]
+            }
+          },
+          "required": [
+            "pricing"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "template": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "template"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Where an integration field's value comes from."
+    }
+  },
+  "title": "Seaforms live config",
+  "$id": "https://seaforms.io/schema/v1/live.schema.json"
+}

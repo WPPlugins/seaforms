@@ -1,0 +1,97 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_6le3regyfq",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@noirpatisserie.com"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New order a custom cake submission"
+    },
+    {
+      "id": "alert-the-head-baker",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@noirpatisserie.com"
+        ]
+      },
+      "when": {
+        "field": "occasion",
+        "op": "eq",
+        "value": "wedding"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "Your date is locked in, {name}.",
+      "body": "Your receipt and a summary of your cake are in your inbox. We’ll be in touch a week before to confirm the final details.",
+      "includeAnswers": true,
+      "includeSummary": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "google-sheets",
+      "provider": "google-sheets",
+      "connectionId": "con_google-sheets",
+      "action": "append_row",
+      "mapping": [],
+      "options": {}
+    },
+    {
+      "id": "klaviyo",
+      "provider": "klaviyo",
+      "connectionId": "con_klaviyo",
+      "action": "subscribe",
+      "mapping": [
+        {
+          "target": "email",
+          "source": {
+            "field": "email"
+          }
+        },
+        {
+          "target": "first_name",
+          "source": {
+            "field": "name"
+          }
+        }
+      ],
+      "options": {
+        "audience": "main",
+        "doubleOptIn": true
+      },
+      "when": {
+        "field": "specials",
+        "op": "eq",
+        "value": true
+      }
+    }
+  ],
+  "payments": {
+    "provider": "stripe",
+    "connectionId": "con_stripe"
+  }
+}

@@ -1,0 +1,364 @@
+/*
+ * @seaforms/react/theme.css: an optional, finished look for forms on sites that don't style them.
+ *
+ * It takes the font, text size and text colour from your page and builds every grey from that
+ * colour, so it reads right on light and dark sites alike. Every size is relative to the form's text. Make it yours with variables:
+ *
+ *   .my-form { --sf-accent: #2563eb; --sf-on-accent: #fff; --sf-radius: .75em; }
+ *
+ * It holds its ground: rules a site writes for every input, button or label on the page
+ * (Bootstrap, Pico, a WordPress theme…) stop at the form's edge, so the form looks the same on
+ * every site. To style the parts yourself instead, leave this file out and use `classNames`.
+ *
+ * No child combinator (">"): some builders escape it inside a <style> (Webflow writes "&gt;", which a
+ * stylesheet doesn't decode). Each part here has only one possible parent, so a space does the same.
+ */
+
+/* A form reads down one edge. Placed in a centred section (a hero), it would otherwise centre some
+   parts and not others; a class on the form still wins. */
+:where([data-sf=form], [data-sf=closed]) { text-align: start; }
+
+/* The variables to start from sit at zero weight in a layer of their own, so any selector of yours that
+   sets them wins, wherever it is on the page. So does the look of a form put there by an earlier
+   Seaforms, which says it for every form: one added after it brings this sheet again, further down. */
+@layer seaforms {
+  :where([data-sf=form], [data-sf=closed]) {
+    --sf-accent: #2563eb;
+    --sf-on-accent: #fff;
+    /* Leans toward the site's own text colour: darker on light sites, lighter on dark ones, so error text
+       stays readable (4.5:1) on both. One fixed red can't pass on white and on black. */
+    --sf-danger: color-mix(in oklab, #e5484d 68%, currentColor);
+    /* The accent where it's words: the same lean, so a deep blue still reads on a dark site. */
+    --sf-accent-text: color-mix(in oklab, var(--sf-accent) 80%, currentColor);
+    --sf-radius: .75em;
+    --sf-control-height: 2.875em;
+    --sf-gap: .625em;
+    --sf-line: color-mix(in oklab, currentColor 20%, transparent);
+    --sf-line-strong: color-mix(in oklab, currentColor 34%, transparent);
+    --sf-surface: color-mix(in oklab, currentColor 4%, transparent);
+    --sf-hover: color-mix(in oklab, currentColor 8%, transparent);
+    --sf-muted: color-mix(in oklab, currentColor 66%, transparent);
+    /* Text fields, overridable on their own (a site's own form may use a solid fill and no border). */
+    --sf-field: var(--sf-surface);
+    --sf-field-line: var(--sf-line);
+    --sf-placeholder: color-mix(in oklab, var(--sf-muted) 80%, transparent);
+    --sf-picked: color-mix(in oklab, var(--sf-accent) 12%, transparent);
+    --sf-ease: cubic-bezier(.22, 1, .36, 1);
+    --sf-summary-gap: .5em;
+  }
+}
+
+[data-sf=form][data-form] { font: inherit; line-height: 1.5; color: inherit; }
+
+/* A clean slate: the site's rules for these elements go back to the browser's own, then the theme
+   sets what it needs. Fonts and colours still arrive by inheritance. */
+[data-sf=form][data-form] :is(input, select, textarea, button, label, legend, h2, h3, h4, p, ul, li, dl, dt, dd) { all: revert; box-sizing: border-box; }
+/* Question groups and dividers keep their place in the form's grid, so they're reset by hand. */
+[data-sf=form][data-form] fieldset[data-sf] { width: auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+[data-sf=form][data-form] legend[data-sf] { padding: 0; }
+
+/* ── Steps and progress ─────────────────────────────────────────────────── */
+[data-sf=form][data-form] [data-sf=step-title] { margin: 0 0 .25em; font-family: var(--sf-title-font, inherit); font-size: var(--sf-title-size, 1.25em); font-weight: var(--sf-title-weight, 650); line-height: 1.25; letter-spacing: var(--sf-title-tracking, -.01em); text-transform: var(--sf-title-transform, none); }
+[data-sf=form][data-form] [data-sf=step-title]:focus { outline: none; }
+[data-sf=form][data-form] [data-sf=step-title]:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 4px; border-radius: 4px; }
+[data-sf=form][data-form] [data-sf=step-description] { display: block; margin: 0 0 1.25em; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=step-description] p { margin: 0; }
+[data-sf=form][data-form] [data-sf=step-title] + [data-sf=blocks] { margin-top: 1.25em; }
+[data-sf=form][data-form] [data-sf=progress] { margin-bottom: 1.75em; }
+[data-sf=form][data-form] [data-sf=progress-text] { display: flex; justify-content: space-between; gap: 1em; margin: 0 0 .625em; font-size: .8125em; color: var(--sf-muted); }
+/* "Welcome back. Carry on from step 3": a link in the progress line, in the accent so it stands out from the muted line. */
+[data-sf=form][data-form] [data-sf=resume] { all: unset; color: var(--sf-accent-text); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+[data-sf=form][data-form] [data-sf=resume]:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; border-radius: 2px; }
+[data-sf=form][data-form] [data-sf-progress-bar] { display: grid; grid-template-columns: repeat(var(--sf-steps), minmax(0, 1fr)); gap: 6px; }
+[data-sf=form][data-form] [data-sf=progress-segment] { height: 4px; border-radius: min(2px, var(--sf-radius)); background: var(--sf-line); transition: background-color .4s var(--sf-ease); }
+[data-sf=form][data-form] [data-sf=progress-segment]:is([data-state=done], [aria-current]) { background: var(--sf-accent); }
+/* Each step's name under its segment, and "Done" under the last one, lit as the bar fills. */
+[data-sf=form][data-form] [data-sf-progress-labels] { margin-top: .5em; }
+[data-sf=form][data-form] [data-sf=progress-label] { font-size: .75em; font-weight: 550; line-height: 1.5; color: var(--sf-muted); transition: color .4s var(--sf-ease); }
+[data-sf=form][data-form] [data-sf=progress-label]:is([data-state=done], [aria-current]) { color: var(--sf-accent-text); }
+
+/* ── Labels, help and errors ────────────────────────────────────────────── */
+[data-sf=form][data-form] [data-sf=label] { display: block; margin: 0 0 .5em; padding: 0; font-weight: 550; line-height: 1.35; }
+[data-sf=form][data-form] legend[data-sf=label] { float: left; width: 100%; }
+[data-sf=form][data-form] legend[data-sf=label] + * { clear: both; }
+[data-sf=form][data-form] :is([data-sf=required], [data-sf=optional]) { color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=optional] { font-weight: 400; font-size: .875em; }
+[data-sf=form][data-form] [data-sf=help] { display: block; margin: -.25em 0 .625em; font-size: .875em; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=help] p { margin: 0; }
+[data-sf=form][data-form] :is([data-sf=help], [data-sf=content], [data-sf=ending-body]) a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+[data-sf=form][data-form] :is([data-sf=error], [data-sf=check-error]):not(:empty) { margin: .25em 0 0; font-size: .8125em; line-height: 1.4; color: var(--sf-danger); }
+[data-sf=form][data-form] [data-sf=check-error] p { margin: 0; }
+
+/* ── Text inputs ────────────────────────────────────────────────────────── */
+[data-sf=form][data-form] :is([data-sf=input], [data-sf=textarea], [data-sf=select], [data-sf=other-input], [data-sf=coupon-input], [data-sf=save-input], [data-sf=quantity-value]) {
+  display: block;
+  width: 100%;
+  height: var(--sf-control-height);
+  margin: 0;
+  padding: 0 .875em;
+  font: inherit;
+  color: inherit;
+  background: var(--sf-field);
+  border: 1px solid var(--sf-field-line);
+  border-radius: var(--sf-radius);
+  box-shadow: none;
+  transition: border-color .15s, background-color .15s;
+  accent-color: var(--sf-accent);
+}
+/* On a dark page (the script reads the text's colour): the date's icon, unpicked radios and open lists. Only controls: on the form it would whiten Stripe's frames. */
+[data-sf=form][data-sf-dark] :is(input, select, textarea) { color-scheme: dark; }
+[data-sf=form][data-form] [data-sf=textarea] { height: auto; min-height: 7.5em; padding: .75em .875em; resize: vertical; }
+[data-sf=form][data-form] [data-sf=select] { appearance: none; padding-right: 2.5em; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 1.15em) 52%, calc(100% - .8em) 52%; background-size: .35em .35em; background-repeat: no-repeat; }
+[data-sf=form][data-form] [data-sf=select][multiple] { height: auto; padding: .5em; background-image: none; }
+[data-sf=form][data-form] :is([data-sf=input], [data-sf=textarea], [data-sf=select], [data-sf=other-input], [data-sf=coupon-input], [data-sf=save-input]):hover { border-color: var(--sf-line-strong); }
+[data-sf=form][data-form] :is([data-sf=input], [data-sf=textarea], [data-sf=select], [data-sf=other-input], [data-sf=coupon-input], [data-sf=save-input], [data-sf=quantity-value]):focus-visible { outline: 2px solid var(--sf-accent); outline-offset: -1px; border-color: transparent; }
+[data-sf=form][data-form] :is([data-sf=input], [data-sf=textarea], [data-sf=other-input], [data-sf=coupon-input])::placeholder { color: var(--sf-placeholder); opacity: 1; }
+[data-sf=form][data-form] :is([data-sf=input], [data-sf=textarea], [data-sf=select], [data-sf=save-input])[aria-invalid=true] { border-color: var(--sf-danger); }
+[data-sf=form][data-form] [data-sf-other] { margin-top: .625em; }
+[data-sf=form][data-form] [data-sf-affixed] { display: flex; align-items: center; gap: .5em; }
+[data-sf=form][data-form] [data-sf=affix] { color: var(--sf-muted); white-space: nowrap; }
+
+/* ── Choices ────────────────────────────────────────────────────────────── */
+[data-sf=form][data-form] [data-sf=choices] { display: grid; gap: .5em; }
+[data-sf=form][data-form] :is([data-sf=choice], [data-sf=rating-item]) { position: relative; display: block; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+[data-sf=form][data-form] [data-sf=choice-description] { display: block; font-size: .875em; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-readonly] :is([data-sf=choice], [data-sf=rating-item], [data-sf=select]) { cursor: default; }
+[data-sf=form][data-form] [data-sf=choice-price] { margin-left: auto; padding-left: .75em; font-variant-numeric: tabular-nums; color: var(--sf-muted); white-space: nowrap; }
+
+/* Radios and tick boxes stay the browser's own, tinted with the accent. */
+[data-sf=form][data-form] [data-sf=choices][data-display=radio] [data-sf=choice],
+[data-sf=form][data-form] [data-sf=field]:is([data-type=checkbox], [data-type=consent]) [data-sf=choice] { display: flex; align-items: flex-start; gap: .625em; }
+[data-sf=form][data-form] [data-sf=choice-input] { flex: none; width: 1.05em; height: 1.05em; margin: .2em 0 0; accent-color: var(--sf-accent); }
+
+/* Chips, cards, segments, swatches and pictures: the real input stays, invisible but focusable; the label is the control. */
+[data-sf=form][data-form] [data-sf=choices]:is([data-display=chips], [data-display=cards], [data-display=segment], [data-display=swatch], [data-display=image]) [data-sf=choice] [data-sf=choice-input],
+[data-sf=form][data-form] [data-sf=rating] [data-sf=rating-item] [data-sf=choice-input] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+
+[data-sf=form][data-form] [data-sf=choices][data-display=chips] { display: flex; flex-wrap: wrap; }
+[data-sf=form][data-form] [data-sf=choices][data-display=chips] [data-sf=choice] { display: inline-flex; align-items: center; gap: .5em; min-height: 2.5em; padding: .375em 1em; border: 1px solid var(--sf-line); border-radius: max(var(--sf-radius), min(999px, calc((var(--sf-radius) - 6px) * 999))); transition: background-color .15s, border-color .15s; }
+
+[data-sf=form][data-form] [data-sf=choices][data-display=cards] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13em), 1fr)); }
+[data-sf=form][data-form] [data-sf=choices][data-display=cards] [data-sf=choice] { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; gap: 0 .5em; min-height: 3.5em; padding: .75em 1em; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); transition: background-color .15s, border-color .15s; }
+[data-sf=form][data-form] [data-sf=choices][data-display=cards] [data-sf=choice-label] { flex: 1 1 auto; font-weight: 500; }
+[data-sf=form][data-form] [data-sf=choices][data-display=cards] [data-sf=choice-description] { flex-basis: 100%; order: 3; }
+
+[data-sf=form][data-form] [data-sf=choices][data-display=segment] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: var(--sf-surface); }
+[data-sf=form][data-form] [data-sf=choices][data-display=segment] [data-sf=choice] { display: flex; align-items: center; justify-content: center; text-align: center; min-height: calc(var(--sf-control-height) - 10px); padding: .25em .5em; border-radius: calc(var(--sf-radius) - 4px); transition: background-color .15s, color .15s; }
+@container (max-width: 30em) {
+  [data-sf=form][data-form] [data-sf=choices][data-display=segment]:is([data-count="4"], [data-count="5"], [data-count="6"]) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+[data-sf=form][data-form] [data-sf=choices][data-display=swatch] { display: flex; flex-wrap: wrap; }
+[data-sf=form][data-form] [data-sf=choices][data-display=swatch] [data-sf=choice] { display: inline-flex; align-items: center; gap: .5em; padding: .375em .875em .375em .375em; border: 1px solid var(--sf-line); border-radius: max(var(--sf-radius), min(999px, calc((var(--sf-radius) - 6px) * 999))); }
+[data-sf=form][data-form] [data-sf=swatch] { width: 1.75em; height: 1.75em; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 15%, transparent); }
+
+[data-sf=form][data-form] [data-sf=choices][data-display=image] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10em), 1fr)); }
+[data-sf=form][data-form] [data-sf=choices][data-display=image] [data-sf=choice] { display: grid; gap: .5em; padding: .5em; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); }
+[data-sf=form][data-form] [data-sf=choice-image] { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--sf-radius) - 4px); }
+
+/* Hover, picked and focus, shared by every boxed choice. */
+[data-sf=form][data-form] [data-sf=choices]:not([data-display=radio]) [data-sf=choice]:hover { background: var(--sf-hover); }
+[data-sf=form][data-form] [data-sf=choices]:not([data-display=radio]) [data-sf=choice]:has(:checked) { background: var(--sf-picked); border-color: var(--sf-accent); }
+[data-sf=form][data-form] [data-sf=choices][data-display=segment] [data-sf=choice]:has(:checked) { background: var(--sf-accent); color: var(--sf-on-accent); }
+[data-sf=form][data-form] [data-sf=choices]:not([data-display=radio]) [data-sf=choice]:has(:focus-visible),
+[data-sf=form][data-form] [data-sf=rating] [data-sf=rating-item]:has(:focus-visible) { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+[data-sf=form][data-form] [data-sf=choice]:has(:disabled) { opacity: .5; cursor: not-allowed; }
+
+/* ── Booking: the month, its days and the picked day's times ─────────────── */
+[data-sf=form][data-form] [data-sf=booking] { gap: .625em; }
+[data-sf=form][data-form] [data-sf=booking] input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+[data-sf=form][data-form] [data-sf=booking-month-name] { font-weight: 600; }
+[data-sf=form][data-form] :is([data-sf=booking-zone], [data-sf=booking-day-name], [data-sf=booking-note]) { margin: 0; font-size: .875em; }
+[data-sf=form][data-form] :is([data-sf=booking-day]:is([data-state=free], [data-state=selected]), [data-sf=booking-time]) { cursor: pointer; }
+[data-sf=form][data-form] [data-sf=booking-day]:is([data-state=free], [data-state=selected], [data-state=none]) { gap: 0; }
+[data-sf=form][data-form] [data-sf=booking-nav] { width: 2em; border: 1px solid var(--sf-line); border-radius: max(var(--sf-radius), min(999px, calc((var(--sf-radius) - 6px) * 999))); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color .15s; }
+[data-sf=form][data-form] [data-sf=booking-nav]:hover:not(:disabled) { background: var(--sf-hover); }
+[data-sf=form][data-form] [data-sf=booking-nav]:disabled { opacity: .35; cursor: default; }
+[data-sf=form][data-form] [data-sf=booking-weekday] { color: var(--sf-muted); font-size: .8em; }
+[data-sf=form][data-form] [data-sf=booking-days] { gap: .25em; }
+[data-sf=form][data-form] [data-sf=booking-day] { border-radius: calc(var(--sf-radius) - 4px); font-variant-numeric: tabular-nums; }
+[data-sf=form][data-form] [data-sf=booking-day][data-state=none] { opacity: 1; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=booking-day][data-state=free] { background: var(--sf-surface); font-weight: 500; transition: background-color .15s; }
+[data-sf=form][data-form] [data-sf=booking-day][data-state=free]:hover { background: var(--sf-hover); }
+[data-sf=form][data-form] [data-sf=booking-day][data-state=free]::after { content: ""; position: absolute; bottom: .3em; left: 50%; width: .25em; height: .25em; margin-left: -.125em; border-radius: 50%; background: var(--sf-accent); }
+[data-sf=form][data-form] [data-sf=booking-day][data-today] { box-shadow: inset 0 0 0 1px var(--sf-line-strong); }
+[data-sf=form][data-form] :is([data-sf=booking-day], [data-sf=booking-time])[data-state=selected] { background: var(--sf-accent); border-color: var(--sf-accent); color: var(--sf-on-accent); outline: none; }
+[data-sf=form][data-form] :is([data-sf=booking-day], [data-sf=booking-time]):has(:focus-visible) { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+[data-sf=form][data-form] :is([data-sf=booking-zone], [data-sf=booking-note]) { color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=booking-day-name] { font-weight: 600; }
+[data-sf=form][data-form] [data-sf=booking-day-name] [data-sf-count] { font-weight: 500; color: var(--sf-accent-text); }
+[data-sf=form][data-form] [data-sf=booking-times] { border-top: 1px solid var(--sf-line); padding-top: .75em; }
+[data-sf=form][data-form] [data-sf=booking-time] { border: 1px solid var(--sf-line); border-radius: calc(var(--sf-radius) - 4px); font-variant-numeric: tabular-nums; transition: background-color .15s, border-color .15s; }
+[data-sf=form][data-form] [data-sf=booking-time]:hover:not([data-state=selected]) { background: var(--sf-hover); }
+/* A day with more times than the box shows: the list fades at its foot, so it reads as one to scroll. */
+[data-sf=form][data-form] [data-sf=booking-time-list][data-more] { scrollbar-width: thin; mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25em), transparent); }
+/* The picked time as the way on: the time slides up out of its box and Next slides up into it. */
+[data-sf=form][data-form] [data-sf=booking-go] { color: var(--sf-on-accent); background: var(--sf-accent); font-weight: 600; animation: sf-go-in .35s var(--sf-ease); }
+[data-sf=form][data-form] [data-sf=booking-go]::after { content: "\2009\2192"; }
+[data-sf=form][data-form] [data-sf=booking-time]:has([data-sf=booking-go]) [data-sf-time] { visibility: visible; animation: sf-time-out .35s var(--sf-ease) forwards; }
+@keyframes sf-go-in { from { transform: translateY(100%); } }
+@keyframes sf-time-out { to { transform: translateY(-140%); } }
+/* The time picked earlier, at the top of the steps after it: press to change it. */
+[data-sf=form][data-form] [data-sf=booking-recap] { all: unset; display: flex; align-items: center; gap: .625em; box-sizing: border-box; width: 100%; margin: 0 0 1.25em; padding: .6875em .875em; border: 1px solid color-mix(in oklab, var(--sf-accent) 32%, transparent); border-radius: var(--sf-radius); background: color-mix(in oklab, var(--sf-accent) 9%, transparent); color: color-mix(in oklab, var(--sf-accent) 78%, currentColor); font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition: border-color .15s, background-color .15s; }
+[data-sf=form][data-form] [data-sf=booking-recap]:hover { border-color: var(--sf-accent); background: color-mix(in oklab, var(--sf-accent) 13%, transparent); }
+[data-sf=form][data-form] [data-sf=booking-recap]:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+[data-sf=form][data-form] [data-sf=booking-retry] { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ── Payment ────────────────────────────────────────────────────────────── */
+[data-sf=form][data-form] [data-sf=payment-amount] { font-variant-numeric: tabular-nums; }
+[data-sf=form][data-form] [data-sf=payment-amount] strong { font-weight: 650; }
+[data-sf=form][data-form] [data-sf=payment-test-banner] { margin: 0 0 .75em; padding: .5em .75em; font-size: .875em; line-height: 1.4; border: 1px dashed var(--sf-line-strong); border-radius: var(--sf-radius); background: var(--sf-surface); }
+[data-sf=form][data-form] [data-sf=payment-note] { gap: .25em; padding: 1em; font-size: .875em; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=payment-retry] { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+[data-sf=form][data-form] [data-sf=payment] [data-sf=coupon] { margin-top: .5em; }
+[data-sf=form][data-form] [data-sf=coupon][data-state=applied] [data-sf=coupon-result] { color: var(--sf-accent-text); }
+[data-sf=form][data-form] [data-sf=coupon][data-state=invalid] [data-sf=coupon-result] { color: var(--sf-danger); }
+
+/* ── Quantity and rating ────────────────────────────────────────────────── */
+[data-sf=form][data-form] [data-sf=quantity] { display: inline-flex; align-items: center; gap: .5em; }
+[data-sf=form][data-form] [data-sf=quantity] [data-sf=quantity-value] { width: 4em; padding: 0 .25em; text-align: center; font-variant-numeric: tabular-nums; }
+[data-sf=form][data-form] [data-sf=quantity-button] { width: calc(var(--sf-control-height) / 1.25); height: calc(var(--sf-control-height) / 1.25); margin: 0; padding: 0; font: inherit; font-size: 1.25em; line-height: 1; color: inherit; background: var(--sf-surface); border: 1px solid var(--sf-line); border-radius: var(--sf-radius); cursor: pointer; }
+[data-sf=form][data-form] [data-sf=quantity-button]:hover:not(:disabled) { background: var(--sf-hover); }
+[data-sf=form][data-form] [data-sf=quantity-button]:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+[data-sf=form][data-form] [data-sf=quantity-button]:disabled { opacity: .4; cursor: not-allowed; }
+
+[data-sf=form][data-form] [data-sf=rating] { display: flex; flex-wrap: wrap; align-items: center; gap: .375em; }
+[data-sf=form][data-form] [data-sf=rating][data-display=numbers] [data-sf=rating-item] { display: grid; place-items: center; min-width: 2.5em; height: 2.5em; border: 1px solid var(--sf-line); border-radius: calc(var(--sf-radius) - 2px); font-variant-numeric: tabular-nums; }
+[data-sf=form][data-form] [data-sf=rating][data-display=numbers] [data-sf=rating-item]:has(:checked) { background: var(--sf-accent); border-color: var(--sf-accent); color: var(--sf-on-accent); }
+[data-sf=form][data-form] [data-sf=rating][data-display=stars] [data-sf=rating-item] { font-size: 1.75em; line-height: 1; color: var(--sf-line-strong); transition: color .15s; }
+[data-sf=form][data-form] [data-sf=rating][data-display=stars] [data-sf=rating-item]:is(:has(:checked), [data-state=lit]) { color: var(--sf-accent); }
+/* A rating from 0: its "0" is a number before the stars, the size of the text. */
+[data-sf=form][data-form] [data-sf=rating][data-display=stars] [data-sf=rating-item][data-none] { font-size: 1em; padding: 0 .375em; }
+[data-sf=form][data-form] [data-sf-rating-end] { font-size: .8125em; color: var(--sf-muted); }
+
+/* ── Files ──────────────────────────────────────────────────────────────── */
+[data-sf=form][data-form] [data-sf=file] [data-sf=input] { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; border: 0; pointer-events: none; }
+[data-sf=form][data-form] [data-sf=file-drop] { display: grid; place-items: center; gap: .25em; margin: 0; padding: 1.5em 1em; text-align: center; border: 1.5px dashed var(--sf-line-strong); border-radius: var(--sf-radius); background: var(--sf-surface); cursor: pointer; transition: background-color .15s, border-color .15s; }
+[data-sf=form][data-form] [data-sf=file-drop]:hover { background: var(--sf-hover); border-color: var(--sf-accent); }
+[data-sf=form][data-form] [data-sf=file]:has(:focus-visible) [data-sf=file-drop] { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+[data-sf=form][data-form] [data-sf-file-prompt] { font-weight: 550; }
+[data-sf=form][data-form] [data-sf-file-hint] { font-size: .8125em; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf-file-list] { margin-top: .375em; font-size: .875em; }
+[data-sf=form][data-form] [data-sf-file-none] { color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=file-item] [data-sf-file-size], [data-sf=form][data-form] [data-sf=file-item][data-state=loading] [data-sf-file-status] { color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=file-item][data-state=invalid] [data-sf-file-status] { color: var(--sf-danger); }
+
+/* ── Content, summary and coupon ────────────────────────────────────────── */
+[data-sf=form][data-form] [data-sf=content] p { margin: 0 0 .75em; }
+[data-sf=form][data-form] [data-sf=content] p:last-child { margin-bottom: 0; }
+[data-sf=form][data-form] [data-sf=divider] { height: 1px; margin: .5em 0; padding: 0; border: 0; color: inherit; opacity: 1; background: var(--sf-line); }
+[data-sf=form][data-form] [data-sf=group] { display: block; }
+[data-sf=form][data-form] [data-sf=group-title] { margin-bottom: .75em; font-weight: 650; }
+
+[data-sf=form][data-form] [data-sf=summary] { padding: 1em 1.125em; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: var(--sf-surface); }
+[data-sf=form][data-form] [data-sf=summary-title] { margin: 0 0 .75em; font-weight: 650; }
+/* The total sits at the foot, like a receipt. */
+[data-sf=form][data-form] [data-sf-summary-body] { display: flex; flex-direction: column; }
+[data-sf=form][data-form] [data-sf-summary-lines] { display: flex; flex: 1; flex-direction: column; gap: var(--sf-summary-gap); margin: 0; }
+[data-sf=form][data-form] [data-sf-summary-lines] div { display: flex; justify-content: space-between; gap: 1em; min-width: 0; }
+[data-sf=form][data-form] [data-sf-summary-lines] :is(dt, dd) { margin: 0; }
+[data-sf=form][data-form] [data-sf-summary-lines] dd { font-variant-numeric: tabular-nums; }
+[data-sf=form][data-form] [data-sf=summary-line] dt { color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=summary-total] { margin-top: auto; padding-top: .625em; border-top: 1px solid var(--sf-line); font-weight: 650; }
+[data-sf=form][data-form] [data-sf-summary-empty] { margin: 0; }   /* its text is muted once, like every line's label */
+
+/* The answers so far: each question over its answer, a line between them. */
+[data-sf=form][data-form] [data-sf=review-title] { margin: 0 0 .25em; font-weight: 650; }
+[data-sf=form][data-form] [data-sf-review-list] + [data-sf=review-title] { margin-top: 1.5em; }
+[data-sf=form][data-form] [data-sf-review-list] :is(dt, dd) { margin: 0; }
+[data-sf=form][data-form] [data-sf-review-list] { margin: 0; }
+[data-sf=form][data-form] [data-sf=review-item] { padding: .625em 0; border-bottom: 1px solid var(--sf-line); }
+[data-sf=form][data-form] [data-sf=review-item] dt { color: var(--sf-muted); font-size: .875em; }
+[data-sf=form][data-form] [data-sf-review-empty] { margin: 0; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=review-edit] { all: unset; padding: .25em 0; color: var(--sf-accent-text); font: inherit; font-size: .9375em; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+[data-sf=form][data-form] [data-sf=review-edit]:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; border-radius: 2px; }
+
+[data-sf=form][data-form] [data-sf=coupon] label { display: block; margin: 0 0 .5em; font-weight: 550; }
+[data-sf=form][data-form] [data-sf-coupon-row] { display: flex; gap: .5em; }
+[data-sf=form][data-form] [data-sf=coupon-result] { margin: .375em 0 0; font-size: .875em; }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+[data-sf=form][data-form] [data-sf=nav] { margin-top: 1.75em; }
+[data-sf=form][data-form] :is([data-sf=button-next], [data-sf=button-submit], [data-sf=button-back], [data-sf=coupon-button], [data-sf=save-button], [data-sf=save-back]) {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  width: auto; height: var(--sf-control-height); margin: 0; padding: 0 1.375em;
+  font: inherit; font-weight: 600; line-height: 1; white-space: nowrap; text-transform: none; letter-spacing: normal;
+  border-radius: var(--sf-radius); box-shadow: none; cursor: pointer;
+  transition: background-color .15s, filter .15s, transform .15s var(--sf-ease);
+}
+[data-sf=form][data-form] :is([data-sf=button-next], [data-sf=button-submit], [data-sf=save-button]) { color: var(--sf-on-accent); background: var(--sf-accent); border: 1px solid transparent; }
+[data-sf=form][data-form] :is([data-sf=button-next], [data-sf=button-submit], [data-sf=save-button]):hover { filter: brightness(1.08); }
+[data-sf=form][data-form] :is([data-sf=button-next], [data-sf=button-submit], [data-sf=save-button]):active { transform: translateY(1px); }
+[data-sf=form][data-form] :is([data-sf=button-back], [data-sf=coupon-button], [data-sf=save-back]) { color: inherit; background: transparent; border: 1px solid var(--sf-line); }
+[data-sf=form][data-form] :is([data-sf=button-back], [data-sf=coupon-button], [data-sf=save-back]):hover { background: var(--sf-hover); }
+[data-sf=form][data-form] :is([data-sf=button-next], [data-sf=button-submit], [data-sf=button-back], [data-sf=coupon-button], [data-sf=save-button], [data-sf=save-back]):focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+[data-sf=form][data-form] :is([data-sf=button-submit], [data-sf=save-button])[data-state=loading] { cursor: progress; filter: saturate(.7); }
+/* Save and finish later: a quiet text button in the row, and its screen in the step's place. */
+[data-sf=form][data-form] [data-sf=button-save] { all: unset; color: var(--sf-muted); font: inherit; font-size: .9375em; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+[data-sf=form][data-form] [data-sf=button-save]:hover { color: inherit; }
+[data-sf=form][data-form] [data-sf=button-save]:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; border-radius: 2px; }
+[data-sf=form][data-form] [data-sf=save-title] { margin: 0; font-family: var(--sf-title-font, inherit); font-size: var(--sf-title-size, 1.25em); font-weight: var(--sf-title-weight, 650); line-height: 1.25; letter-spacing: var(--sf-title-tracking, -.01em); text-transform: var(--sf-title-transform, none); }
+[data-sf=form][data-form] [data-sf=save-title]:focus { outline: none; }
+[data-sf=form][data-form] [data-sf=save-body] { margin: 0; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=save] [data-sf=nav] { margin-top: .5em; }
+[data-sf=form][data-form] [data-sf=save-note] { margin: 0 0 1.25em; padding: .625em .875em; border-radius: var(--sf-radius); background: var(--sf-surface); color: var(--sf-muted); font-size: .9375em; }
+
+/* ── Endings, badge and the update notice ───────────────────────────────── */
+[data-sf=form][data-form] [data-sf=ending-title] { margin: 0 0 .5em; font-family: var(--sf-title-font, inherit); font-size: calc(var(--sf-title-size, 1.25em) * 1.1); font-weight: var(--sf-title-weight, 650); line-height: 1.25; letter-spacing: var(--sf-title-tracking, -.01em); text-transform: var(--sf-title-transform, none); }
+[data-sf=form][data-form] [data-sf=ending]:focus { outline: none; }
+[data-sf=form][data-form] [data-sf=ending-body] { color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=ending-body] p { margin: 0 0 .75em; }
+/* A tick in the form's own colour above every thank-you, drawn in as it shows. Inline, so it follows the ending's alignment. */
+[data-sf=form][data-form] [data-sf=ending]::before { content: ""; display: inline-block; width: 3.25em; height: 3.25em; margin: 0 0 1em; vertical-align: top; background: var(--sf-tick, var(--sf-accent)); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Ccircle cx='26' cy='26' r='24' fill='%23000' fill-opacity='.12' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M15 27l7 7 15-16' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; animation: sf-tick-in .6s var(--sf-ease) both; }
+@keyframes sf-tick-in { from { opacity: 0; transform: scale(.6) rotate(-12deg); } }
+/* Add the booked time to your calendar. */
+[data-sf=form][data-form] [data-sf=ending-calendar-link] { padding: .5em 1em; border: 1px solid var(--sf-line); border-radius: 999px; color: inherit; font-size: .9375em; font-weight: 550; line-height: 1.25; text-decoration: none; transition: background-color .15s, border-color .15s; }
+[data-sf=form][data-form] [data-sf=ending-calendar-link]:hover { background: var(--sf-hover); border-color: var(--sf-line-strong); }
+[data-sf=form][data-form] [data-sf=ending-calendar-link]:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+[data-sf=form][data-form] [data-sf=ending-calendar] { margin-bottom: .75em; }
+/* "Made with Seaforms" on the Free plan: a small pill in the form's own field fill and line, so it
+   reads as part of the form on any site. Hovering firms up its line and text; nothing moves. */
+[data-sf=form][data-form] [data-sf=badge] { display: inline-flex; align-items: center; gap: .4em; box-sizing: border-box; height: 2.25em; margin: 0; padding: 0 .95em 0 .875em; font-size: .72em; font-weight: 500; line-height: 1; letter-spacing: .005em; color: inherit; text-decoration: none; background: var(--sf-field); border: 1px solid var(--sf-field-line); border-radius: 999px; transition: border-color .15s, background-color .15s; }
+[data-sf=form][data-form] [data-sf=badge] [data-sf-badge-text] { color: var(--sf-muted); transition: color .15s; }
+[data-sf=form][data-form] [data-sf=badge] svg { display: block; width: auto; height: .83em; margin: 0; }
+[data-sf=form][data-form] [data-sf=badge]:hover { border-color: var(--sf-line-strong); }
+[data-sf=form][data-form] [data-sf=badge]:hover [data-sf-badge-text] { color: inherit; }
+[data-sf=form][data-form] [data-sf=badge]:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+[data-sf=form][data-form] [data-sf=ending] [data-sf-badge-row] { margin-top: 1.5em; }
+
+[data-sf=form][data-form] [data-sf=closed], [data-sf=closed][data-form] { padding: 1.25em 1.5em; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: var(--sf-surface); color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=closed] p, [data-sf=closed][data-form] p { all: revert; margin: 0; }
+
+/* ── Conversational mode: one question at a time, in big type ───────────── */
+[data-sf=form][data-form][data-mode=conversational] [data-sf=step-title] { margin: 0 0 1.25em; font-family: inherit; text-transform: none; font-size: .875em; font-weight: 600; letter-spacing: 0; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=question-number] { display: flex; align-items: center; gap: .25em; margin: 0 0 .375em; font-size: .875em; font-weight: 600; color: var(--sf-muted); font-variant-numeric: tabular-nums; }
+[data-sf=form][data-form] [data-sf=screen] [data-sf=intro] { margin: 0 0 .375em; color: var(--sf-muted); }
+[data-sf=form][data-form] :is([data-sf=screen] [data-sf=field]:not([data-sf=group] *) [data-sf=label], [data-sf=screen] [data-sf=group-title], [data-sf=screen][data-kind=statement] [data-sf=intro]) { margin: 0 0 .5em; font-size: 1.5em; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; color: inherit; }
+[data-sf=form][data-form] [data-sf=screen] [data-sf=field]:not([data-sf=group] *) [data-sf=label] [data-sf=optional] { font-size: .625em; letter-spacing: 0; }
+[data-sf=form][data-form] [data-sf=screen][data-kind=statement]:focus { outline: none; }
+[data-sf=form][data-form] [data-sf=screen] [data-sf=nav] { margin-top: 1.25em; }
+[data-sf=form][data-form] [data-sf=screen] [data-sf=button-back] { margin-inline-start: auto; }
+[data-sf=form][data-form] [data-sf=screen] [data-sf=button-save] { margin-inline-start: auto; }
+[data-sf=form][data-form] [data-sf=screen] [data-sf=button-save] ~ [data-sf=button-back] { margin-inline-start: 0; }
+@container (max-width: 30em) {
+  [data-sf=form][data-form] [data-sf=nav] [data-sf=button-save] { order: 3; flex-basis: 100%; text-align: start; }
+  [data-sf=form][data-form] [data-sf=screen] [data-sf=button-save] ~ [data-sf=button-back] { margin-inline-start: auto; }
+}
+
+/* Options become rows, each with the letter that picks it. */
+[data-sf=form][data-form][data-mode=conversational] [data-sf=choices]:is([data-display=radio], [data-display=chips], [data-display=segment]) { display: grid; grid-template-columns: minmax(0, 26em); gap: .5em; padding: 0; border: 0; background: none; }
+[data-sf=form][data-form][data-mode=conversational] [data-sf=choices]:is([data-display=radio], [data-display=chips], [data-display=segment]) [data-sf=choice] { display: flex; align-items: center; justify-content: flex-start; gap: .75em; min-height: var(--sf-control-height); padding: .5em .75em; text-align: start; color: inherit; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: var(--sf-surface); transition: background-color .15s, border-color .15s; }
+[data-sf=form][data-form][data-mode=conversational] [data-sf=choices]:is([data-display=radio], [data-display=chips], [data-display=segment]) [data-sf=choice] [data-sf=choice-input] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+[data-sf=form][data-form][data-mode=conversational] [data-sf=choices] [data-sf=choice]:has(:checked) { color: inherit; background: var(--sf-picked); border-color: var(--sf-accent); }
+[data-sf=form][data-form] [data-sf=choice-key] { display: inline-grid; place-items: center; flex: none; min-width: 1.75em; height: 1.75em; padding: 0 .25em; font-size: .75em; font-weight: 650; line-height: 1; color: var(--sf-muted); border: 1px solid var(--sf-line-strong); border-radius: min(.375em, var(--sf-radius)); transition: background-color .15s, border-color .15s, color .15s; }
+[data-sf=form][data-form] [data-sf=choice]:has(:checked) [data-sf=choice-key] { color: var(--sf-on-accent); background: var(--sf-accent); border-color: var(--sf-accent); }
+
+/* "press Enter ↵", and a progress line that fills as they answer. */
+[data-sf=form][data-form] [data-sf=hint] { font-size: .8125em; color: var(--sf-muted); }
+[data-sf=form][data-form] [data-sf=hint] kbd { all: revert; font: inherit; font-weight: 650; }
+[data-sf=form][data-form] [data-sf-progress-bar][data-kind=line] { display: block; height: 4px; overflow: hidden; border-radius: min(2px, var(--sf-radius)); background: var(--sf-line); }
+[data-sf=form][data-form] [data-sf=progress-fill] { display: block; height: 100%; background: var(--sf-accent); transform-origin: 0 50%; transform: scaleX(var(--sf-progress, 0)); transition: transform .4s var(--sf-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sf=form][data-form] *, [data-sf=form][data-form] *::before, [data-sf=form][data-form] *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

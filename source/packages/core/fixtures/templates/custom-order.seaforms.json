@@ -1,0 +1,310 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_6le3regyfq",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Pay {deposit} deposit"
+    },
+    "estimatedSeconds": 180,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "your-cake",
+      "title": "Your cake",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "occasion",
+          "label": "What’s the occasion?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "birthday",
+              "label": "Birthday"
+            },
+            {
+              "value": "wedding",
+              "label": "Wedding"
+            },
+            {
+              "value": "baby-shower",
+              "label": "Baby shower"
+            },
+            {
+              "value": "something-else",
+              "label": "Something else"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "size",
+          "label": "Size",
+          "type": "choice",
+          "display": "cards",
+          "options": [
+            {
+              "value": "6-inch",
+              "label": "6 inch",
+              "description": "Serves 12",
+              "price": 85
+            },
+            {
+              "value": "8-inch",
+              "label": "8 inch",
+              "description": "Serves 24",
+              "price": 140
+            },
+            {
+              "value": "two-tier",
+              "label": "Two tier",
+              "description": "Serves 50",
+              "price": 320
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "flavour",
+          "label": "Flavour",
+          "type": "choice",
+          "display": "dropdown",
+          "options": [
+            {
+              "value": "vanilla-bean",
+              "label": "Vanilla bean"
+            },
+            {
+              "value": "chocolate-fudge",
+              "label": "Chocolate fudge"
+            },
+            {
+              "value": "lemon-and-elderflower",
+              "label": "Lemon and elderflower"
+            },
+            {
+              "value": "red-velvet",
+              "label": "Red velvet"
+            }
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "make-it-yours",
+      "title": "Make it yours",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "filling",
+          "label": "Filling",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "buttercream",
+              "label": "Buttercream"
+            },
+            {
+              "value": "salted-caramel",
+              "label": "Salted caramel",
+              "price": 15
+            },
+            {
+              "value": "raspberry",
+              "label": "Raspberry",
+              "price": 12
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "key": "decoration",
+          "label": "Decoration",
+          "type": "choice",
+          "display": "cards",
+          "options": [
+            {
+              "value": "simple",
+              "label": "Simple",
+              "description": "Smooth finish"
+            },
+            {
+              "value": "fresh-flowers",
+              "label": "Fresh flowers",
+              "description": "Seasonal blooms",
+              "price": 45
+            },
+            {
+              "value": "hand-painted",
+              "label": "Hand-painted",
+              "description": "Your design",
+              "price": 90
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "help": "Up to 30 characters.",
+          "placeholder": "Happy 30th, Sam",
+          "maxLength": 30
+        },
+        {
+          "kind": "field",
+          "key": "dietary",
+          "label": "Dietary needs",
+          "type": "choice",
+          "display": "chips",
+          "multiple": true,
+          "options": [
+            {
+              "value": "gluten-free",
+              "label": "Gluten free",
+              "price": 20
+            },
+            {
+              "value": "vegan",
+              "label": "Vegan",
+              "price": 15
+            },
+            {
+              "value": "nut-free",
+              "label": "Nut free"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pick-up",
+      "title": "Pick-up",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "date",
+          "label": "When do you need it?",
+          "type": "date",
+          "required": true,
+          "help": "We need at least five days.",
+          "min": "+5d"
+        },
+        {
+          "kind": "field",
+          "key": "collect",
+          "label": "Pick up or delivery?",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "pick-up",
+              "label": "Pick up"
+            },
+            {
+              "value": "delivery",
+              "label": "Delivery",
+              "price": 25
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "address",
+          "label": "Delivery address",
+          "type": "text",
+          "required": true,
+          "placeholder": "12 Ocean St, Bondi",
+          "autocomplete": "street-address",
+          "visibleWhen": {
+            "field": "collect",
+            "op": "eq",
+            "value": "delivery"
+          }
+        }
+      ]
+    },
+    {
+      "id": "your-details-and-deposit",
+      "title": "Your details & deposit",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "specials",
+          "label": "Send me seasonal specials",
+          "type": "checkbox"
+        },
+        {
+          "kind": "content",
+          "id": "order",
+          "type": "summary",
+          "summary": {
+            "title": "Your order",
+            "lines": "all",
+            "showDeposit": true,
+            "showBalance": true
+          }
+        },
+        {
+          "kind": "field",
+          "key": "pay",
+          "label": "Pay your deposit",
+          "type": "payment",
+          "required": true,
+          "amount": {
+            "from": "total",
+            "deposit": {
+              "percent": 50
+            }
+          },
+          "receiptEmailField": "email"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "Your date is locked in, {name}.",
+      "body": "Your receipt and a summary of your cake are in your inbox. We’ll be in touch a week before to confirm the final details."
+    }
+  ]
+}

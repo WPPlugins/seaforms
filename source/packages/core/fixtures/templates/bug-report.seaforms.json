@@ -1,0 +1,141 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_4z3md4tdtf",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Send report"
+    },
+    "estimatedSeconds": 120,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "what-happened",
+      "title": "What happened",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "summary",
+          "label": "One-line summary",
+          "type": "text",
+          "required": true,
+          "placeholder": "Export button does nothing on Safari"
+        },
+        {
+          "kind": "field",
+          "key": "steps",
+          "label": "Steps to reproduce",
+          "type": "textarea",
+          "required": true,
+          "placeholder": "1. Open a report\n2. Click Export\n3. Nothing happens"
+        },
+        {
+          "kind": "field",
+          "key": "expected",
+          "label": "What did you expect to happen?",
+          "type": "textarea"
+        },
+        {
+          "kind": "field",
+          "key": "severity",
+          "label": "How bad is it?",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "low",
+              "label": "Low"
+            },
+            {
+              "value": "high",
+              "label": "High"
+            },
+            {
+              "value": "urgent",
+              "label": "Urgent"
+            }
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "title": "Details",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "shot",
+          "label": "Screenshot or recording",
+          "type": "file",
+          "accept": [
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".mp4",
+            ".mov"
+          ],
+          "maxSizeMB": 25,
+          "help": "PNG, JPG or MP4."
+        },
+        {
+          "kind": "field",
+          "key": "browser",
+          "label": "Browser",
+          "type": "choice",
+          "display": "dropdown",
+          "options": [
+            {
+              "value": "chrome",
+              "label": "Chrome"
+            },
+            {
+              "value": "safari",
+              "label": "Safari"
+            },
+            {
+              "value": "firefox",
+              "label": "Firefox"
+            },
+            {
+              "value": "edge",
+              "label": "Edge"
+            },
+            {
+              "value": "other",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Where can we reach you?",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "Report filed. Thank you.",
+      "body": "It’s with the team now. We’ll email you when it’s fixed, or if we need more detail."
+    }
+  ]
+}

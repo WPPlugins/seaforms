@@ -1,0 +1,17 @@
+/* The Seaforms admin page: the builder fills the space beside the admin menu, under the admin bar.
+   WordPress's own notices (an update waiting) stay above it; the builder takes the rest of the height. */
+.toplevel_page_seaforms #wpcontent { padding-left: 0; }
+.toplevel_page_seaforms #wpbody-content { display: flex; flex-direction: column; height: calc(100vh - var(--wp-admin--admin-bar--height, 32px)); padding-bottom: 0; }
+.toplevel_page_seaforms #wpbody-content > :is(.notice, .update-nag, .updated, .error) { flex: none; margin: 12px 20px 0; }
+.toplevel_page_seaforms #wpbody-content > .clear { display: none; }
+.toplevel_page_seaforms #wpfooter { display: none; }
+.seaforms-admin { flex: 1; min-height: 0; background: #fff; }
+
+/* Over the page editor: a full-screen layer, its title bar like WordPress's own full-screen windows. */
+.seaforms-layer { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; background: #fff; }
+.seaforms-layer-head { flex: none; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px 0 32px; border-bottom: 1px solid #ddd; }
+.seaforms-layer-title { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; color: #1e1e1e; }
+.seaforms-layer-body { flex: 1; min-height: 0; }
+body.seaforms-layer-open { overflow: hidden; }
+
+.seaforms-problem { margin: 0; padding: 24px; color: #757575; }

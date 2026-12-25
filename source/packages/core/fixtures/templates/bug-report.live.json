@@ -1,0 +1,84 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_4z3md4tdtf",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@vector.dev"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New report a bug submission"
+    },
+    {
+      "id": "alert-the-on-call-lead-by-email",
+      "channel": {
+        "type": "email",
+        "to": [
+          "team@vector.dev"
+        ]
+      },
+      "when": {
+        "field": "severity",
+        "op": "eq",
+        "value": "urgent"
+      },
+      "include": "all"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "Report filed. Thank you.",
+      "body": "It’s with the team now. We’ll email you when it’s fixed, or if we need more detail.",
+      "includeAnswers": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "linear",
+      "provider": "linear",
+      "connectionId": "con_linear",
+      "action": "create_issue",
+      "mapping": [
+        {
+          "target": "title",
+          "source": {
+            "field": "summary"
+          }
+        },
+        {
+          "target": "description",
+          "source": {
+            "field": "steps"
+          }
+        }
+      ],
+      "options": {}
+    },
+    {
+      "id": "webhooks",
+      "provider": "webhook",
+      "connectionId": "con_webhooks",
+      "action": "send_webhook",
+      "mapping": [],
+      "options": {}
+    }
+  ]
+}

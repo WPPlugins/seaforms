@@ -1,0 +1,81 @@
+{
+  "name": "@seaforms/react",
+  "version": "0.1.5",
+  "type": "module",
+  "description": "Seaforms for React, Next.js and Astro: the form renders on the server as real HTML, takes your site's styles and never shifts the page.",
+  "license": "MIT",
+  "homepage": "https://developer.seaforms.io/react/",
+  "keywords": [
+    "seaforms",
+    "forms",
+    "form-builder",
+    "react",
+    "nextjs",
+    "astro",
+    "react-router",
+    "server-components",
+    "ssr"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css",
+    "./wake": "./src/wake.tsx",
+    "./turnstile": "./src/turnstile.tsx",
+    "./proof-of-work": "./src/proof-of-work.ts",
+    "./page": "./src/page.tsx",
+    "./look": "./src/look.ts",
+    "./server": "./src/server.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "typesVersions": {
+      "*": {
+        "server": [
+          "./dist/server.d.ts"
+        ]
+      }
+    },
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./theme.css": {
+        "types": "./dist/theme.css.d.ts",
+        "default": "./dist/theme.css"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "peerDependencies": {
+    "react": ">=18.2",
+    "react-dom": ">=18.2"
+  },
+  "files": [
+    "dist"
+  ],
+  "devDependencies": {
+    "@seaforms/brand": "workspace:*",
+    "@seaforms/core": "workspace:*",
+    "@types/node": "^26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5",
+    "vite": "8.3.8"
+  }
+}

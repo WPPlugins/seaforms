@@ -1,0 +1,174 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_nnkkad2xi5",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Confirm"
+    },
+    "estimatedSeconds": 50,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "about-you",
+      "title": "About you",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Work email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "company",
+          "label": "Company",
+          "type": "text",
+          "required": true,
+          "placeholder": "Northwind",
+          "autocomplete": "organization"
+        },
+        {
+          "kind": "field",
+          "key": "tips",
+          "label": "Send me the occasional tip by email",
+          "type": "checkbox"
+        }
+      ]
+    },
+    {
+      "id": "your-team",
+      "title": "Your team",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "team",
+          "label": "Team size",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "1-10",
+              "label": "1–10"
+            },
+            {
+              "value": "11-50",
+              "label": "11–50"
+            },
+            {
+              "value": "51-plus",
+              "label": "51+"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "goal",
+          "label": "What matters most right now?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "more-leads",
+              "label": "More leads"
+            },
+            {
+              "value": "better-leads",
+              "label": "Better leads"
+            },
+            {
+              "value": "faster-follow-up",
+              "label": "Faster follow-up"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "budget",
+          "label": "Monthly budget",
+          "type": "choice",
+          "display": "cards",
+          "options": [
+            {
+              "value": "under-1k",
+              "label": "Under $1k",
+              "description": "Getting started"
+            },
+            {
+              "value": "1k-5k",
+              "label": "$1k–$5k",
+              "description": "Growing"
+            },
+            {
+              "value": "5k-plus",
+              "label": "$5k+",
+              "description": "Scaling"
+            }
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "book-a-call",
+      "title": "Book a call",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "slot",
+          "label": "Pick a time for a 20-minute call",
+          "type": "booking",
+          "required": true
+        }
+      ],
+      "visibleWhen": {
+        "field": "budget",
+        "op": "neq",
+        "value": "under-1k"
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "alt",
+      "when": {
+        "field": "budget",
+        "op": "eq",
+        "value": "under-1k"
+      },
+      "title": "Thanks, {name}.",
+      "body": "We’ve sent you our setup guide and a recorded walkthrough. Reply to it any time and a real person will answer."
+    },
+    {
+      "id": "thanks",
+      "title": "You’re booked, {name}.",
+      "body": "A calendar invite is on its way, with a link to add anyone else from your team."
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_ac4wo73jsi",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Book consultation"
+    },
+    "estimatedSeconds": 60,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "about-you",
+      "title": "About you",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "phone",
+          "label": "Phone",
+          "type": "phone",
+          "defaultCountry": "AU",
+          "placeholder": "0412 555 019",
+          "autocomplete": "tel"
+        },
+        {
+          "kind": "field",
+          "key": "topic",
+          "label": "What would you like to talk about?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "starting-a-business",
+              "label": "Starting a business"
+            },
+            {
+              "value": "growing-a-team",
+              "label": "Growing a team"
+            },
+            {
+              "value": "selling-the-business",
+              "label": "Selling the business"
+            },
+            {
+              "value": "something-else",
+              "label": "Something else"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "details",
+          "label": "Tell us a little more",
+          "type": "textarea",
+          "required": true,
+          "visibleWhen": {
+            "field": "topic",
+            "op": "eq",
+            "value": "something-else"
+          }
+        },
+        {
+          "kind": "field",
+          "key": "length",
+          "label": "How long?",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "30-min-free",
+              "label": "30 min, free"
+            },
+            {
+              "value": "60-min",
+              "label": "60 min"
+            }
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "pick-a-time",
+      "title": "Pick a time",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "slot",
+          "label": "Choose a time",
+          "type": "booking",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "See you soon, {name}.",
+      "body": "The invite and a short prep list are in your inbox. Reschedule any time from the email."
+    }
+  ]
+}

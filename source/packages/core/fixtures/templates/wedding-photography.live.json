@@ -1,0 +1,65 @@
+{
+  "$schema": "../../schema/live.schema.json",
+  "formId": "frm_szfayztvjq",
+  "status": {
+    "state": "open"
+  },
+  "spam": {
+    "turnstile": true,
+    "honeypot": true,
+    "rateLimit": "normal",
+    "blockDisposable": true,
+    "blockedDomains": [],
+    "minFillSeconds": 3
+  },
+  "notifications": [
+    {
+      "id": "owner",
+      "channel": {
+        "type": "email",
+        "to": [
+          "hello@ivyandlens.com"
+        ],
+        "replyToField": "email"
+      },
+      "include": "all",
+      "title": "New your wedding day submission"
+    }
+  ],
+  "confirmations": [
+    {
+      "id": "visitor",
+      "toField": "email",
+      "subject": "Your date is held, {names}.",
+      "body": "Your receipt and booking summary are in your inbox. We’ll send the contract and a planning questionnaire this week.",
+      "includeAnswers": true,
+      "includeSummary": true
+    }
+  ],
+  "integrations": [
+    {
+      "id": "google-sheets",
+      "provider": "google-sheets",
+      "connectionId": "con_google-sheets",
+      "action": "append_row",
+      "mapping": [],
+      "options": {}
+    },
+    {
+      "id": "calendar",
+      "provider": "google-calendar",
+      "connectionId": "con_google",
+      "action": "add_event",
+      "mapping": [],
+      "options": {
+        "calendarId": "hello@ivyandlens.com",
+        "name": "Ivy & Lens",
+        "at": "date"
+      }
+    }
+  ],
+  "payments": {
+    "provider": "stripe",
+    "connectionId": "con_stripe"
+  }
+}

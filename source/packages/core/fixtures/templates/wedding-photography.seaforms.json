@@ -1,0 +1,256 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_szfayztvjq",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Pay {deposit} deposit"
+    },
+    "estimatedSeconds": 180,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "your-day",
+      "title": "Your day",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "names",
+          "label": "Your names",
+          "type": "text",
+          "required": true,
+          "placeholder": "Ava & Sam"
+        },
+        {
+          "kind": "field",
+          "key": "date",
+          "label": "Wedding date",
+          "type": "date",
+          "required": true,
+          "min": "today"
+        },
+        {
+          "kind": "field",
+          "key": "venue",
+          "label": "Venue",
+          "type": "text",
+          "required": true,
+          "placeholder": "Stones of the Yarra Valley"
+        },
+        {
+          "kind": "field",
+          "key": "guests",
+          "label": "Guests",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "under-50",
+              "label": "Under 50"
+            },
+            {
+              "value": "50-120",
+              "label": "50–120"
+            },
+            {
+              "value": "120-plus",
+              "label": "120+"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Coverage",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "package",
+          "label": "Package",
+          "type": "choice",
+          "display": "cards",
+          "options": [
+            {
+              "value": "elopement",
+              "label": "Elopement",
+              "description": "2 hours",
+              "price": 950
+            },
+            {
+              "value": "half-day",
+              "label": "Half day",
+              "description": "5 hours",
+              "price": 1900
+            },
+            {
+              "value": "full-day",
+              "label": "Full day",
+              "description": "9 hours",
+              "price": 3200
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "hours",
+          "label": "Extra hours",
+          "type": "quantity",
+          "min": 0,
+          "max": 4,
+          "unitPrice": 250,
+          "default": 0
+        },
+        {
+          "kind": "field",
+          "key": "second",
+          "label": "Second photographer",
+          "type": "checkbox",
+          "price": 600
+        },
+        {
+          "kind": "field",
+          "key": "album",
+          "label": "Album",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "no-album",
+              "label": "No album"
+            },
+            {
+              "value": "classic-album",
+              "label": "Classic album",
+              "price": 450
+            },
+            {
+              "value": "heirloom-album",
+              "label": "Heirloom album",
+              "price": 850
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "title": "Extras",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "engagement",
+          "label": "Add an engagement shoot",
+          "type": "checkbox",
+          "price": 350
+        },
+        {
+          "kind": "field",
+          "key": "where",
+          "label": "Where would you like the engagement shoot?",
+          "type": "text",
+          "placeholder": "Somewhere meaningful to you",
+          "visibleWhen": {
+            "field": "engagement",
+            "op": "eq",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "your-details-and-deposit",
+      "title": "Your details & deposit",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "phone",
+          "label": "Phone",
+          "type": "phone",
+          "defaultCountry": "AU",
+          "placeholder": "0412 555 019",
+          "autocomplete": "tel"
+        },
+        {
+          "kind": "field",
+          "key": "heard",
+          "label": "How did you find us?",
+          "type": "choice",
+          "display": "dropdown",
+          "options": [
+            {
+              "value": "instagram",
+              "label": "Instagram"
+            },
+            {
+              "value": "a-friend",
+              "label": "A friend"
+            },
+            {
+              "value": "our-venue",
+              "label": "Our venue"
+            },
+            {
+              "value": "google",
+              "label": "Google"
+            }
+          ]
+        },
+        {
+          "kind": "content",
+          "id": "order",
+          "type": "summary",
+          "summary": {
+            "title": "Your booking",
+            "lines": "all",
+            "showDeposit": true,
+            "showBalance": true
+          }
+        },
+        {
+          "kind": "field",
+          "key": "pay",
+          "label": "Pay your booking deposit",
+          "type": "payment",
+          "required": true,
+          "amount": {
+            "from": "total",
+            "deposit": {
+              "percent": 25
+            }
+          },
+          "receiptEmailField": "email"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "Your date is held, {names}.",
+      "body": "Your receipt and booking summary are in your inbox. We’ll send the contract and a planning questionnaire this week."
+    }
+  ]
+}

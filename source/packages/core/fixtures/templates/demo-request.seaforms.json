@@ -1,0 +1,126 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_p5b3tef56u",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Book my demo"
+    },
+    "estimatedSeconds": 50,
+    "requiredMarker": "optional-label",
+    "badge": false
+  },
+  "steps": [
+    {
+      "id": "about-you",
+      "title": "About you",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Work email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "company",
+          "label": "Company",
+          "type": "text",
+          "required": true,
+          "placeholder": "Northwind",
+          "autocomplete": "organization"
+        },
+        {
+          "kind": "field",
+          "key": "team",
+          "label": "Team size",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "1-10",
+              "label": "1–10"
+            },
+            {
+              "value": "11-50",
+              "label": "11–50"
+            },
+            {
+              "value": "51-200",
+              "label": "51–200"
+            },
+            {
+              "value": "200-plus",
+              "label": "200+"
+            }
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "pick-a-time",
+      "title": "Pick a time",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "slot",
+          "label": "Choose a time",
+          "type": "booking",
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "notes",
+          "label": "Anything we should cover?",
+          "type": "textarea",
+          "placeholder": "We’re moving off our current tool and need to keep our data."
+        }
+      ],
+      "visibleWhen": {
+        "field": "team",
+        "op": "neq",
+        "value": "1-10"
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "alt",
+      "when": {
+        "field": "team",
+        "op": "eq",
+        "value": "1-10"
+      },
+      "title": "It’s on its way, {name}.",
+      "body": "We’ve emailed you a 6-minute recorded demo and a free trial link. Small teams are usually set up in an afternoon."
+    },
+    {
+      "id": "thanks",
+      "title": "You’re booked, {name}.",
+      "body": "The invite is in your inbox. You’ll meet a product specialist, not a sales script."
+    }
+  ]
+}

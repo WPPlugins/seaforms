@@ -1,0 +1,220 @@
+{
+  "$schema": "../../schema/form.schema.json",
+  "schemaVersion": 1,
+  "id": "frm_iyqfkubx6n",
+  "revision": 0,
+  "locale": "en-AU",
+  "timezone": "Australia/Adelaide",
+  "presentation": {
+    "mode": "steps",
+    "progress": {
+      "bar": true,
+      "time": true
+    },
+    "labels": {
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Request this quote"
+    },
+    "estimatedSeconds": 60,
+    "requiredMarker": "optional-label",
+    "badge": false,
+    "summary": {
+      "title": "Estimated price",
+      "lines": "all"
+    }
+  },
+  "steps": [
+    {
+      "id": "your-home",
+      "title": "Your home",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "service",
+          "label": "Type of clean",
+          "type": "choice",
+          "display": "cards",
+          "options": [
+            {
+              "value": "regular-clean",
+              "label": "Regular clean",
+              "description": "Kitchen, bathrooms, floors",
+              "price": 120
+            },
+            {
+              "value": "deep-clean",
+              "label": "Deep clean",
+              "description": "Inside cupboards, skirting, grout",
+              "price": 260
+            },
+            {
+              "value": "end-of-lease",
+              "label": "End of lease",
+              "description": "Bond-back checklist",
+              "price": 380
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "bedrooms",
+          "label": "Bedrooms",
+          "type": "quantity",
+          "min": 1,
+          "max": 6,
+          "unitPrice": 20,
+          "default": 2
+        },
+        {
+          "kind": "field",
+          "key": "bathrooms",
+          "label": "Bathrooms",
+          "type": "quantity",
+          "min": 1,
+          "max": 4,
+          "unitPrice": 30,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "extras-and-timing",
+      "title": "Extras & timing",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "extras",
+          "label": "Add extras",
+          "type": "choice",
+          "display": "chips",
+          "multiple": true,
+          "options": [
+            {
+              "value": "inside-oven",
+              "label": "Inside oven",
+              "price": 45
+            },
+            {
+              "value": "inside-fridge",
+              "label": "Inside fridge",
+              "price": 30
+            },
+            {
+              "value": "windows",
+              "label": "Windows",
+              "price": 60
+            },
+            {
+              "value": "balcony",
+              "label": "Balcony",
+              "price": 35
+            }
+          ]
+        },
+        {
+          "kind": "field",
+          "key": "frequency",
+          "label": "How often?",
+          "type": "choice",
+          "display": "segment",
+          "options": [
+            {
+              "value": "one-off",
+              "label": "One-off"
+            },
+            {
+              "value": "fortnightly",
+              "label": "Fortnightly"
+            },
+            {
+              "value": "weekly",
+              "label": "Weekly"
+            }
+          ],
+          "required": true
+        },
+        {
+          "kind": "field",
+          "key": "access",
+          "label": "How will we get in?",
+          "type": "choice",
+          "display": "chips",
+          "options": [
+            {
+              "value": "someones-home",
+              "label": "Someone’s home"
+            },
+            {
+              "value": "key-lockbox",
+              "label": "Key lockbox"
+            },
+            {
+              "value": "building-concierge",
+              "label": "Building concierge"
+            }
+          ],
+          "required": true,
+          "visibleWhen": {
+            "field": "frequency",
+            "op": "in",
+            "value": [
+              "fortnightly",
+              "weekly"
+            ]
+          }
+        },
+        {
+          "kind": "field",
+          "key": "date",
+          "label": "Preferred date",
+          "type": "date",
+          "required": true,
+          "min": "+1d"
+        }
+      ]
+    },
+    {
+      "id": "your-details",
+      "title": "Your details",
+      "blocks": [
+        {
+          "kind": "field",
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Maya Chen",
+          "autocomplete": "name"
+        },
+        {
+          "kind": "field",
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "placeholder": "maya@northwind.co",
+          "autocomplete": "email"
+        },
+        {
+          "kind": "field",
+          "key": "phone",
+          "label": "Phone",
+          "type": "phone",
+          "defaultCountry": "AU",
+          "required": true,
+          "placeholder": "0412 555 019",
+          "autocomplete": "tel"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "thanks",
+      "title": "Quote sent, {name}.",
+      "body": "We’ve emailed you the price and the details. We’ll confirm your date within two hours."
+    }
+  ]
+}
